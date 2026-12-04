@@ -1,0 +1,385 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lecture 6 – Maritime Digital Twins: Vessels, Ports and Supply Chains: Interactive Lesson</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap">
+<style>
+/* Layout: a rail of nine questions on the left, one question open at a time on the right, score always in view. */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --soft:#e8eef7; --line:#d3dbe8;
+  --ink:#14213d; --muted:#55627a;
+  --blue:#0b5cab; --blue-ink:#ffffff; --red:#c5162e; --red-soft:#fbe6e9;
+  --ok:#17794c; --ok-soft:#dff3e8; --warn:#9a5b00; --warn-soft:#fbeed5;
+  --display:"Manrope","Commissioner","Segoe UI",Arial,sans-serif;
+  --body:"Commissioner","Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1524; --surface:#172136; --soft:#1f2c47; --line:#30405f;
+  --ink:#e9eef8; --muted:#a3b0c8;
+  --blue:#5aa2f0; --blue-ink:#07192e; --red:#ff7084; --red-soft:#40161f;
+  --ok:#55cf96; --ok-soft:#12382a; --warn:#f0b454; --warn-soft:#3b2c0f; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hublink{display:inline-block;margin-bottom:10px;font-size:.85rem;font-weight:600;color:var(--blue);text-decoration:none}
+.hublink:hover{text-decoration:underline}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;border-bottom:3px solid var(--red);padding-bottom:14px}
+.eyebrow{font-size:.8rem;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.top h1{font-size:clamp(1.5rem,3.4vw,2.2rem)}
+.score{display:flex;gap:18px;align-items:center;font-variant-numeric:tabular-nums}
+.score b{font-family:var(--display);font-size:1.5rem}
+.score small{display:block;color:var(--muted);font-size:.78rem}
+.bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+.grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;margin-top:22px}
+.rail{display:flex;flex-direction:column;gap:6px;align-self:start;position:sticky;top:12px}
+.rail button{display:flex;gap:10px;align-items:flex-start;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:9px 10px;font-size:.92rem;line-height:1.3;color:var(--muted)}
+.rail button .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--ink);font-weight:700;font-size:.8rem}
+.rail button[aria-current="true"]{background:var(--surface);border-color:var(--line);color:var(--ink);font-weight:600}
+.rail button[aria-current="true"] .n{background:var(--blue);color:var(--blue-ink)}
+.rail button.done .n{background:var(--ok);color:var(--surface)}
+main{min-width:0;display:flex;flex-direction:column;gap:20px}
+.q-head{display:flex;flex-direction:column;gap:8px}
+.q-head h2{font-size:clamp(1.45rem,3vw,2rem);color:var(--blue)}
+.q-head p{margin:0;max-width:68ch;color:var(--muted)}
+.act{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.act h3{font-size:1.05rem}
+.act .hint{color:var(--muted);font-size:.9rem;margin:0}
+.tag{align-self:flex-start;font-size:.78rem;letter-spacing:.04em;font-weight:700;color:var(--blue)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.flip{background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:96px}
+.flip strong{font-family:var(--display);font-size:.98rem}
+.flip span{color:var(--muted);font-size:.85rem}
+.flip.open{background:var(--surface);border-style:solid;border-color:var(--blue)}
+.flip.open span{color:var(--ink);font-size:.95rem}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--red-soft);border-color:var(--red)}
+.opt:disabled{cursor:default}
+.fb{border-radius:10px;padding:10px 14px;font-size:.95rem}
+.fb.ok{background:var(--ok-soft);color:var(--ink);border-left:4px solid var(--ok)}
+.fb.no{background:var(--red-soft);color:var(--ink);border-left:4px solid var(--red)}
+.fb.info{background:var(--warn-soft);border-left:4px solid var(--warn)}
+.match{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px 14px}
+.match .col{display:flex;flex-direction:column;gap:8px}
+.chip{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;text-align:left;font-size:.93rem}
+.chip.sel{border-color:var(--blue);background:var(--soft);font-weight:600}
+.chip.right{background:var(--ok-soft);border-color:var(--ok)}
+.chip.shake{border-color:var(--red);background:var(--red-soft)}
+.deck{background:var(--soft);border-radius:12px;padding:16px;font-size:1.05rem;font-weight:500;text-align:center}
+.buckets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.btn{background:var(--blue);color:var(--blue-ink);border:0;border-radius:10px;padding:10px 18px;font-weight:600}
+.btn.ghost{background:none;color:var(--blue);border:1.5px solid var(--blue)}
+.btn:disabled{opacity:.45;cursor:default}
+.done-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--ok-soft);border-radius:10px;padding:10px 14px}
+.story{background:var(--soft);border-radius:12px;padding:14px 16px}
+.story p{margin:0 0 6px}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.badge{border:1.5px dashed var(--line);border-radius:12px;padding:12px 8px;text-align:center;color:var(--muted);font-size:.85rem}
+.badge b{display:block;font-family:var(--display);font-size:1.3rem}
+.badge.got{border-style:solid;border-color:var(--ok);background:var(--ok-soft);color:var(--ink)}
+.badge.gold{border-color:var(--warn);background:var(--warn-soft)}
+.note{font-size:.8rem;color:var(--muted);font-style:italic;margin:0}
+.videowrap{position:relative;padding-bottom:56.25%;height:0;border-radius:10px;overflow:hidden;background:#000}
+.videowrap iframe,.videowrap video{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.refs{font-size:.85rem;color:var(--muted);padding-left:18px;margin:0;display:flex;flex-direction:column;gap:4px}
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:70ch}
+@media (max-width:820px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .rail button{flex:none;max-width:210px}
+  .match{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+<div class="wrap">
+  <a class="hublink" href="../index.html">&larr; All lessons</a>
+  <header class="top">
+    <div>
+      <div class="eyebrow">Digital Business &amp; E-Commerce &middot; BSc (Hons) Maritime Business &middot; Lecture 6</div>
+      <h1>Maritime Digital Twins: Vessels, Ports and Supply Chains</h1>
+    </div>
+    <div class="score" aria-live="polite">
+      <div><b id="pts">0</b><small>points of <span id="max">0</span></small></div>
+      <div><b id="bdg">0/9</b><small>badges</small></div>
+    </div>
+  </header>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <div class="grid">
+    <nav class="rail" id="rail" aria-label="Lesson questions"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+
+<script>
+//TITLE: Lecture 6 – Maritime Digital Twins: Vessels, Ports and Supply Chains: Interactive Lesson
+//EYEBROW: Digital Business &amp; E-Commerce &middot; BSc (Hons) Maritime Business &middot; Lecture 6
+//H1: Maritime Digital Twins: Vessels, Ports and Supply Chains
+const KEY='dbe-l6-progress';
+const U = [
+{ badge:'Twin basics', q:'What is a digital twin, and what is a DTO?',
+  intro:'A digital twin is a virtual representation of a physical asset, process or system, connected to it by data flows (Grieves and Vickers, 2017). Gartner (2022) describes a Digital Twin of an Organisation as a dynamic model of the whole organisation.',
+  acts:[
+   {t:'reveal', title:'Think first, then open', cards:[
+     ['Digital twin','A virtual representation of a physical asset, process or system, connected to it by data flows (Grieves and Vickers, 2017).'],
+     ['Digital Twin of an Organisation (DTO)','A dynamic model of the whole organisation, based on operational and other data (Gartner, 2022).'],
+     ['What a DTO connects','Processes, assets, people, customers and strategy in one model.']]},
+   {t:'video', title:'Video: Our port is a safer and more efficient workplace thanks to the Digital Twin', src:'Port of Antwerp-Bruges (YouTube)', yt:'0gF4edBqEw8', ask:'Which data sources feed the twin, and which decisions does it support?'},
+   {t:'mcq', q:'What separates a digital twin from an ordinary 3D model?', o:[
+     ['The connection to the physical object by data flows',1,'Without data flows a model is a picture. The twin lives on the connection.'],
+     ['Better graphics',0,'Graphics are cosmetic. The defining feature is the data connection to the physical object.'],
+     ['A higher price',0,'Price follows capability. The defining feature is the data connection.']]}
+  ]},
+{ badge:'Model–shadow–twin', q:'Model, shadow or twin?',
+  intro:'Kritzinger et al. (2018) classify by the automation and direction of data flows. Many products marketed as “digital twins” are in fact digital models or digital shadows.',
+  acts:[
+   {t:'match', title:'The three maturity levels (Kritzinger et al., 2018)', hint:'Tap a level, then its data flows.', pairs:[
+     ['Digital model','No automatic data exchange. Data moves manually between object and model.'],
+     ['Digital shadow','Automatic one-way flow from the physical object to the model.'],
+     ['Digital twin','Automatic two-way flow. The model can change how the object operates.']]},
+   {t:'classify', title:'Classify the product', hint:'Six products a vendor might show you.', buckets:['Digital model','Digital shadow','Digital twin'], items:[
+     ['A naval architect updates a hull model with sea-trial data by hand.',0,'Manual data exchange: a digital model.'],
+     ['Engine data streams to shore and refreshes a dashboard model every minute.',1,'Automatic one-way flow: a digital shadow.'],
+     ['The model recalculates trim and adjusts the ballast system automatically.',2,'Automatic two-way flow that changes the object: a digital twin.'],
+     ['A simulation of next year’s port layout, fed by exported spreadsheets.',0,'Data arrives manually: a digital model.'],
+     ['A live map of crane positions that only displays what happens.',1,'One-way, automatic, display only: a digital shadow.'],
+     ['A yard system whose model re-routes AGVs in real time.',2,'The model acts back on operations: a digital twin.']]},
+   {t:'mcq', q:'Why does the distinction matter when you assess a case?', o:[
+     ['Check the direction, frequency and automation of the data flows — a true twin supports control',1,'Many marketed “twins” are models or shadows. A true twin’s outputs change how the ship, port or process operates.'],
+     ['It is marketing language with no content',0,'The levels differ in capability: only a twin supports control.'],
+     ['Only the price matters',0,'The flows, not the price, decide what the product can do.']]}
+  ]},
+{ badge:'Layers', q:'What is a maritime twin built from?',
+  intro:'A maritime digital twin stacks five layers, from the physical world to the organisation view.',
+  acts:[
+   {t:'match', title:'Five layers of a maritime digital twin', hint:'Tap a layer, then its content.', pairs:[
+     ['Physical layer','Vessels, cranes, berths, containers and the sea environment.'],
+     ['Data layer','Sensors, AIS, noon reports, TOS and ERP records, weather feeds.'],
+     ['Model layer','Physics-based models, simulation and machine learning.'],
+     ['Service layer','Dashboards, alerts, scenario tests and decision support.'],
+     ['Organisation layer','Processes, roles, contracts and strategy: the DTO view.']]},
+   {t:'mcq', q:'Asset twin, system twin or organisation twin: what is the difference?', o:[
+     ['Asset twins model one ship or crane; system twins a fleet, terminal or port; organisation twins how the company delivers value',1,'The DTO models how the company uses its assets, people and partners to deliver value to customers.'],
+     ['They are three names for the same thing',0,'They differ in scope: one asset, one system, or the whole organisation.'],
+     ['Only asset twins exist in practice',0,'Port and supply chain twins are system twins in production today.']]}
+  ]},
+{ badge:'Vessel twins', q:'What does a vessel twin do across the ship’s life?',
+  intro:'Mauro and Kana (2023) review digital twins across the ship life cycle: design, operation and maintenance.',
+  acts:[
+   {t:'reveal', title:'The vessel twin across the life cycle', cards:[
+     ['Design','Test hull forms and energy systems before construction.'],
+     ['Operation','Monitor performance, fuel use and emissions against the model.'],
+     ['Maintenance','Predict failures and plan dry-docking.']]},
+   {t:'mcq', q:'What limits vessel twins in practice?', o:[
+     ['Bandwidth at sea, sensor calibration, model accuracy and cost',1,'The benefits — lower fuel use, fewer breakdowns, better evidence for charterers and regulators — must be weighed against these limits.'],
+     ['There are no limits',0,'Bandwidth, calibration, accuracy and cost all constrain real twins.'],
+     ['Only the paint scheme',0,'The limits are technical and economic: bandwidth, calibration, accuracy, cost.']]},
+   {t:'mcq', q:'Why do older ships have weaker twins?', o:[
+     ['Fewer sensors, so their twins rely more on estimates',1,'A twin is only as live as its data layer. Retrofitting sensors is possible but costly.'],
+     ['Their steel is too old for modelling',0,'Steel models fine. The gap is sensor data: older ships carry fewer sensors.'],
+     ['Software refuses old ships',0,'Software accepts any input. Older ships simply produce less of it.']]}
+  ]},
+{ badge:'Port twins', q:'Which ports run digital twins today?',
+  intro:'Port twins combine berth, vessel, crane, traffic, water and environmental data. Klar et al. (2023) show that port twins build on experience from smart city and supply chain twins.',
+  acts:[
+   {t:'reveal', title:'Three port twin milestones', cards:[
+     ['Rotterdam, 2018','The Port of Rotterdam announced a digital twin project with IBM, using IoT sensors for water levels, currents, wind and visibility, to predict the best time to moor, load and depart.'],
+     ['Antwerp-Bruges, 2021','APICA combines camera, sensor, drone and vessel data into one real-time view of the port.'],
+     ['Singapore, 2025','The Maritime and Port Authority (MPA) launched its Maritime Digital Twin with GovTech in March 2025.']]},
+   {t:'video', title:'Video: Maritime Digital Twin', src:'MPA Singapore (YouTube)', yt:'1_xVz8iPW0I', ask:'How does the twin help coordinate traffic in a busy port?'},
+   {t:'mcq', q:'What do the Rotterdam sensors measure?', o:[
+     ['Water levels, currents, wind and visibility',1,'The aim: predict the best time to moor, load and depart, and prepare the port for connected ships.'],
+     ['Crew salaries',0,'The sensors measure physical port conditions: water levels, currents, wind and visibility.'],
+     ['Freight rates',0,'Rates are market data. The port sensors measure water, current, wind and visibility.']]}
+  ]},
+{ badge:'Chain twins', q:'What can a supply chain twin test?',
+  intro:'A digital supply chain twin models the network of suppliers, carriers, ports, warehouses and customers. Ivanov and Dolgui (2021) show how such twins support disruption risk management and resilience.',
+  acts:[
+   {t:'reveal', title:'What-if scenarios', cards:[
+     ['Port closure','Which cargo is affected, and which ports have spare capacity?'],
+     ['Fuel price rise','Which routes and speeds remain profitable?'],
+     ['New regulation','How do EU ETS costs change the network design?']]},
+   {t:'mcq', q:'A network twin tests rerouting around the Cape of Good Hope. What does it estimate?', o:[
+     ['How the rerouting affects transit time, fuel and equipment',1,'Testing the decision in the model before the ocean is the point of a supply chain twin (Ivanov and Dolgui, 2021).'],
+     ['The height of the Cape',0,'Geography is an input. The twin estimates transit time, fuel and equipment effects.'],
+     ['Nothing: rerouting cannot be modelled',0,'Rerouting is a classic what-if scenario for a network twin.']]}
+  ]},
+{ badge:'Industries', q:'How does a shipping DTO differ from a retailer’s or manufacturer’s?',
+  intro:'All DTOs integrate process, asset, customer and financial data, use scenario analysis, and depend on data governance, integration and leadership. The differences sit in assets, data, connectivity and exposure.',
+  acts:[
+   {t:'classify', title:'Whose DTO feature is this?', hint:'Six features, three industries.', buckets:['Retailer','Manufacturer','Shipping company'], items:[
+     ['Core assets are stores, warehouses and stock at fixed sites.',0,'The retail DTO models fixed sites with sales and inventory data.'],
+     ['Key data is sales, inventory and suppliers over stable networks.',0,'Retail runs on stable connectivity and demand data.'],
+     ['Core assets are plants and machines, with output and quality data.',1,'The manufacturing DTO models fixed plants with production data.'],
+     ['Main external exposure is suppliers and energy.',1,'Manufacturing exposure centres on inputs and energy.'],
+     ['Assets move across oceans and jurisdictions, with intermittent satellite links.',2,'Moving assets and weak connectivity at sea mark the maritime DTO.'],
+     ['Key data is AIS, sensors, voyage, port and market data, exposed to weather, geopolitics and IMO and EU rules.',2,'Maritime data sources and regulatory exposure are distinct.']]},
+   {t:'mcq', q:'What do all DTOs share, whatever the industry?', o:[
+     ['Integrated data, scenario analysis, and dependence on governance, integration and leadership',1,'The common core: process, asset, customer and financial data in one model, tested by scenarios.'],
+     ['Identical data sources',0,'Sources differ by industry. The integration and scenario logic is shared.'],
+     ['Nothing at all',0,'The framework exists exactly because the common features are real.']]}
+  ]},
+{ badge:'Reliability', q:'What makes a maritime DTO reliable?',
+  intro:'Reliability rests on internal factors — data governance, integration, people — and external factors — AI partners, connectivity, standards and the willingness of partners to share data.',
+  acts:[
+   {t:'classify', title:'Internal or external factor?', hint:'Eight factors for a reliable maritime DTO.', buckets:['Internal factor','External factor'], items:[
+     ['Data governance: clear ownership, definitions and validation rules.',0,'Governance is set inside the company.'],
+     ['Vessel, terminal and enterprise systems connected through standard interfaces.',0,'Integration of its own systems is internal work.'],
+     ['Data skills, trust in model outputs and leadership commitment.',0,'People and leadership are internal factors.'],
+     ['AI and analytics capabilities supplied by technology partners.',1,'Partner-supplied capability arrives from outside.'],
+     ['LEO satellite services at sea and 5G in ports.',1,'Connectivity infrastructure is external.'],
+     ['DCSA standards, single window requirements and emissions reporting.',1,'Standards and rules are set outside the company.'],
+     ['The willingness of partners to share data.',1,'Partners decide for themselves.'],
+     ['The cyber threat environment.',1,'Threats arrive from outside, whatever the defences.']]},
+   {t:'mcq', q:'Which pairing is correct?', o:[
+     ['Internal: governance, integration, people. External: partners, connectivity, standards, threats',1,'This split structures Question 3 of the assessment.'],
+     ['Internal: the weather. External: your own staff',0,'Staff are internal; weather and threats are external.'],
+     ['Everything is external',0,'Governance, integration and people are internal levers the company holds.']]}
+  ]},
+{ badge:'Decision', q:'What would you decide?',
+  intro:'A scenario that combines what came before: twin maturity, data layers and reliability factors. Each choice leads to a different continuation.',
+  acts:[
+   {t:'branch', title:'Scenario: your company wants a “digital twin of the organisation”'}
+  ]}
+];
+
+const B = {
+ start:{txt:['The CEO of your 30-ship operator returns from a conference wanting a DTO. A vendor offers a “complete digital twin” after one demo.','What is your first move?'],
+  ch:[['Check the data flows: is the product a model, a shadow or a twin?','flows',2],['Sign: the demo looked impressive','sign',0],['Reject all twins as marketing','reject',1]]},
+ flows:{fb:'You test the claim the way Kritzinger et al. suggest: direction, frequency and automation of the data flows.',
+  txt:['The check shows a digital shadow: live vessel data flows in, but nothing flows back to operations.','What do you do?'],
+  ch:[['Accept it as a shadow, price it accordingly, and plan the path to control functions later','end',2,'A shadow has value — monitoring and evidence — if bought as what it is, with a roadmap to twin capability.'],['Insist the vendor calls it a twin in the contract','end',0,'The label changes nothing. The data flows define the capability.'],['Cancel the project entirely','end',1,'You avoid mislabeling, but lose the monitoring value a shadow already delivers.']]},
+ sign:{fb:'Bought on a demo: the fleet now owns software whose data flows nobody examined.',
+  txt:['Six months in, the “twin” turns out to need manual spreadsheet uploads — a digital model.','What now?'],
+  ch:[['Audit the data layer and renegotiate: automatic feeds from vessels and TOS before any expansion','end',2,'The data layer decides the maturity level. Automatic flows turn the model into at least a shadow.'],['Hire interns to upload spreadsheets forever','end',1,'Manual uploads keep the model alive, at permanent cost and lag.'],['Declare success in the annual report','end',0,'Calling a model a twin in public invites exactly the scrutiny it cannot survive.']]},
+ reject:{fb:'Healthy scepticism — but twins at Rotterdam, Antwerp-Bruges and Singapore are delivering real value.',
+  txt:['Your head of operations shows you the Antwerp APICA case and asks for a second look.','What next?'],
+  ch:[['Study the real cases and define what level your company actually needs','end',2,'Model, shadow or twin — the right level depends on the decisions you need supported.'],['Dismiss the ports as different from carriers','end',1,'Different, yes — but the maturity framework transfers directly.'],['Ban the word “twin” in the office','end',0,'Banning vocabulary does not answer the capability question.']]},
+ end:{txt:['The project continues. Now the board asks: what makes our maritime DTO reliable, and where are the risks?','Your answer?'],
+  ch:[['Internal: governance, integration, skills. External: partners, connectivity, standards, cyber threats — each managed explicitly','fin',2,'That is the reliability framework of this lecture, and the backbone of assessment Question 3.'],['Reliability is the vendor’s problem','fin',1,'Vendors supply capability. Reliability of the organisation’s twin stays with the organisation.'],['A reliable DTO needs no management','fin',0,'Every factor on the list — data, people, partners, threats — needs active management.']]}
+};
+const VERDICT=['You handled the twin the way the lecture teaches: maturity checked, data layer first, reliability factors managed.','The project survived, but mislabeling or missed value slowed it down. Try again with other choices.','The company bought labels instead of capability. Try again.'];
+const SUMMARY=['<b>Twins differ in maturity.</b> The direction and automation of data flows separate models, shadows and true twins.','<b>Maritime twins work at three levels.</b> Vessels, ports and supply chains, each with real cases.','<b>Reliability depends on internal and external factors.</b> Data governance, integration, skills, AI, connectivity and partners.'];
+const ASSESS=['Question 1: use the comparison framework as a starting point and extend it with academic sources.','Question 2: identify what is distinct about maritime assets, partners, connectivity and regulation.','Question 3: evaluate internal and external factors, including AI, with evidence from real cases.','Lecture slides cannot be cited in the report. Use the original sources.'];
+const SEMINAR=['Is the twin in the Antwerp-Bruges video a digital model, a digital shadow or a digital twin? Justify with evidence.','What would a shipping company’s DTO need to include that a retailer’s DTO would not?','Which external factor poses the greatest risk to the reliability of a maritime DTO? Why?'];
+const REFS = ['Gartner (2022) Market Guide for Digital Twin of an Organization Technologies. Stamford, CT: Gartner.','Grieves, M. and Vickers, J. (2017) Digital twin: Mitigating unpredictable, undesirable emergent behavior in complex systems. In: Kahlen, F.-J., Flumerfelt, S. and Alves, A. (eds) Transdisciplinary Perspectives on Complex Systems. Cham: Springer, pp. 85–113.','Ivanov, D. and Dolgui, A. (2021) A digital supply chain twin for managing the disruption risks and resilience in the era of Industry 4.0. Production Planning &amp; Control, 32(9), 775–788. https://doi.org/10.1080/09537287.2020.1768450','Klar, R., Fredriksson, A. and Angelakis, V. (2023) Digital twins for ports: derived from smart city and supply chain twinning experience. IEEE Access, 11, 71777–71799. https://doi.org/10.1109/ACCESS.2023.3295495','Kritzinger, W., Karner, M., Traar, G., Henjes, J. and Sihn, W. (2018) Digital Twin in manufacturing: A categorical literature review and classification. IFAC-PapersOnLine, 51(11), 1016–1022. https://doi.org/10.1016/j.ifacol.2018.08.474','Mauro, F. and Kana, A.A. (2023) Digital twin for ship life-cycle: A critical systematic review. Ocean Engineering, 269, 113479. https://doi.org/10.1016/j.oceaneng.2022.113479','Wang, K., Hu, Q., Zhou, M., Zun, Z. and Qian, X. (2021) Multi-aspect applications and development challenges of digital twin-driven management in global smart ports. Case Studies on Transport Policy, 9(3), 1298–1312. https://doi.org/10.1016/j.cstp.2021.06.014'];
+
+</script>
+<script>
+/* ---------------- engine ---------------- */
+let S={done:{},cur:0};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null'); if(r&&r.done) S=r;}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=(s,r=document)=>r.querySelector(s);
+const el=(tag,cls,html)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;};
+const shuffle=a=>{a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a;};
+const maxOf=a=>a.t==='mcq'?1:a.t==='match'?a.pairs.length:a.t==='classify'?a.items.length:a.t==='branch'?6:0;
+const aid=(u,i)=>'u'+u+'a'+i;
+const TOTAL=U.reduce((s,u)=>s+u.acts.reduce((t,a)=>t+maxOf(a),0),0);
+function unitState(ui){let got=0,max=0,all=true; U[ui].acts.forEach((a,i)=>{const m=maxOf(a); if(!m)return; max+=m; const d=S.done[aid(ui,i)]; if(d==null)all=false; else got+=d;}); return {got,max,all};}
+function refreshScore(){
+  const pts=Object.values(S.done).reduce((s,v)=>s+v,0); let b=0,answered=0,scored=0;
+  U.forEach((u,ui)=>{const st=unitState(ui); if(st.all)b++; u.acts.forEach((a,i)=>{if(maxOf(a)){scored++; if(S.done[aid(ui,i)]!=null)answered++;}});
+    const btn=$('#rail').children[ui]; if(btn){btn.classList.toggle('done',st.all); $('.n',btn).textContent=st.all?'✓':ui+1;}});
+  $('#pts').textContent=pts; $('#max').textContent=TOTAL; $('#bdg').textContent=b+'/'+U.length; $('#prog').style.width=(100*answered/scored)+'%';
+}
+function finish(box,id,pts,max,rerender){
+  S.done[id]=pts; save(); refreshScore();
+  const row=el('div','done-row','<span><b>Completed:</b> '+pts+' of '+max+' points</span>');
+  const b=el('button','btn ghost','Retry'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); rerender();}; row.append(b); box.append(row);
+}
+function shell(a,tag){const box=el('section','act'); box.append(el('span','tag',tag)); if(a.title||a.q)box.append(el('h3',null,a.title||a.q)); if(a.hint)box.append(el('p','hint',a.hint)); return box;}
+function doneView(a,id,box,again){const m=maxOf(a); const row=el('div','done-row','<span><b>Completed:</b> '+S.done[id]+' of '+m+' points</span>'); const b=el('button','btn ghost','Retry'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); again();}; row.append(b); box.append(row);}
+
+function reveal(a){const box=shell(a,'Discover'); const g=el('div','cards');
+  a.cards.forEach(c=>{const b=el('button','flip','<strong>'+c[0]+'</strong><span>Tap for the answer</span>'); b.setAttribute('aria-expanded','false');
+    b.onclick=()=>{const o=b.classList.toggle('open'); b.setAttribute('aria-expanded',o); $('span',b).textContent=o?c[1]:'Tap for the answer';}; g.append(b);});
+  box.append(g); return box;}
+
+function mcq(a,id){const box=shell(a,'Question'); const body=el('div','opts'); box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.fb,.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const c=a.o.find(o=>o[1]); body.append(el('div','fb ok','<b>'+c[0]+'.</b> '+c[2])); doneView(a,id,box,draw); return;}
+    shuffle(a.o).forEach(o=>{const b=el('button','opt',o[0]); b.onclick=()=>{
+      [...body.children].forEach(x=>x.disabled=true); b.classList.add(o[1]?'right':'wrong');
+      box.append(el('div','fb '+(o[1]?'ok':'no'),(o[1]?'<b>Correct.</b> ':'<b>Not quite.</b> ')+o[2]));
+      if(!o[1]){const c=a.o.find(x=>x[1]); box.append(el('div','fb ok','<b>Correct answer:</b> '+c[0]+'. '+c[2]));}
+      finish(box,id,o[1]?1:0,1,draw);}; body.append(b);});};
+  draw(); return box;}
+
+function match(a,id){const box=shell(a,'Match'); const body=el('div','match'); const msg=el('div','fb info'); msg.hidden=true; box.append(body,msg);
+  const draw=()=>{body.innerHTML=''; msg.hidden=true; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const c=el('div','col'); c.style.gridColumn='1/-1'; a.pairs.forEach(p=>c.append(el('div','chip right','<b>'+p[0]+':</b> '+p[1]))); body.append(c); doneView(a,id,box,draw); return;}
+    let sel=null,left=a.pairs.length,pts=0; const missed=new Set();
+    const L=el('div','col'),R=el('div','col'); body.append(L,R);
+    a.pairs.forEach((p,i)=>{const b=el('button','chip',p[0]); b.onclick=()=>{[...L.children].forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); sel=i;}; L.append(b);});
+    shuffle(a.pairs.map((p,i)=>i)).forEach(i=>{const b=el('button','chip',a.pairs[i][1]); b.onclick=()=>{
+      if(sel==null){msg.hidden=false; msg.className='fb info'; msg.textContent='Pick a term from the left column first.'; return;}
+      if(sel===i){b.classList.add('right'); b.disabled=true; const l=L.children[i]; l.classList.remove('sel'); l.classList.add('right'); l.disabled=true;
+        if(!missed.has(i))pts++; left--; sel=null; msg.hidden=false; msg.className='fb ok'; msg.innerHTML='<b>Correct.</b> '+a.pairs[i][0]+': '+a.pairs[i][1];
+        if(!left)finish(box,id,pts,a.pairs.length,draw);
+      }else{missed.add(sel); b.classList.add('shake'); setTimeout(()=>b.classList.remove('shake'),500); msg.hidden=false; msg.className='fb no';
+        msg.innerHTML='<b>Not a match.</b> This description belongs to another term. Try again.';}}; R.append(b);});};
+  draw(); return box;}
+
+function classify(a,id){const box=shell(a,'Sort'); const body=el('div'); body.style.cssText='display:flex;flex-direction:column;gap:12px'; box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const ul=el('ul','plain'); a.items.forEach(it=>ul.append(el('li',null,'<b>'+a.buckets[it[1]]+':</b> '+it[0]))); body.append(ul); doneView(a,id,box,draw); return;}
+    const order=shuffle(a.items); let k=0,pts=0;
+    const cnt=el('p','hint'),deck=el('div','deck'),bk=el('div','buckets'),fb=el('div','fb'),next=el('button','btn','Next card'); fb.hidden=true; next.hidden=true; next.style.alignSelf='center';
+    body.append(cnt,deck,bk,fb,next);
+    const show=()=>{const it=order[k]; cnt.textContent='Card '+(k+1)+' of '+order.length; deck.textContent=it[0]; fb.hidden=true; next.hidden=true; bk.innerHTML='';
+      a.buckets.forEach((name,bi)=>{const b=el('button','btn ghost',name); b.onclick=()=>{const ok=bi===it[1]; if(ok)pts++; [...bk.children].forEach(x=>x.disabled=true);
+        fb.hidden=false; fb.className='fb '+(ok?'ok':'no'); fb.innerHTML=(ok?'<b>Correct.</b> ':'<b>No.</b> The right category is “'+a.buckets[it[1]]+'”. ')+it[2];
+        if(k<order.length-1){next.hidden=false; next.focus();} else finish(box,id,pts,order.length,draw);}; bk.append(b);});};
+    next.onclick=()=>{k++; show();}; show();};
+  draw(); return box;}
+
+function branch(a,id){const box=shell(a,'Decision scenario'); box.append(el('p','note','A hypothetical scenario. The company and the events are not real.')); const body=el('div'); body.style.cssText='display:flex;flex-direction:column;gap:12px'; box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){body.append(el('div','story','<p>You completed the scenario. Press “Retry” to see where the other choices lead.</p>')); doneView(a,id,box,draw); return;}
+    let pts=0,step=0;
+    const go=(key,prev)=>{body.innerHTML=''; if(prev)body.append(el('div','fb '+(prev.p===2?'ok':prev.p===1?'info':'no'),'<b>'+(prev.p===2?'Good choice.':prev.p===1?'Partial solution.':'Risky choice.')+'</b> '+prev.t));
+      if(key==='fin'){const v=VERDICT[pts>=5?0:pts>=3?1:2];
+        body.append(el('div','story','<p><b>Debrief</b></p><p>'+v+'</p>')); finish(box,id,pts,6,draw); return;}
+      const n=B[key]; step++; const st=el('div','story','<p class="hint" style="margin:0 0 6px">Decision '+step+' of 3</p>'+n.txt.map(t=>'<p>'+t+'</p>').join('')); body.append(st);
+      const o=el('div','opts'); n.ch.forEach(c=>{const b=el('button','opt',c[0]); b.onclick=()=>{pts+=c[2]; go(c[1],{p:c[2],t:c[3]||B[c[1]].fb});}; o.append(b);}); body.append(o);};
+    go('start');};
+  draw(); return box;}
+
+function video(a){const box=shell(a,'Video');
+  if(a.yt){const w=el('div','videowrap'); w.innerHTML='<iframe src="https://www.youtube.com/embed/'+a.yt+'" title="Video player" loading="lazy" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>'; box.append(w);}
+  else if(a.file){const w=el('div','videowrap'); w.innerHTML='<video controls preload="metadata" src="'+a.file+'"></video>'; box.append(w);}
+  box.append(el('p','hint','Source: '+a.src+'.'),el('div','story','<p><b>While watching:</b> '+a.ask+'</p>'));
+  if(a.yt){const l=el('a','btn ghost','Open on YouTube'); l.href='https://www.youtube.com/watch?v='+a.yt; l.target='_blank'; l.rel='noopener'; l.style.cssText='align-self:flex-start;text-decoration:none'; box.append(l);}
+  return box;}
+
+const R={reveal,mcq,match,classify,branch,video};
+
+function nav(i){const n=el('div','nav'); const p=el('button','btn ghost','← Previous'); p.disabled=i===0; p.onclick=()=>openUnit(i-1);
+  const x=el('button','btn',i<U.length-1?'Next question →':'Wrap-up →'); x.onclick=()=>openUnit(i+1); n.append(p,x); return n;}
+function openUnit(i){S.cur=i; save(); const m=$('#main'); m.innerHTML='';
+  [...$('#rail').children].forEach((b,k)=>b.setAttribute('aria-current',k===i));
+  const cur=$('#rail').children[i]; if(cur&&$('#rail').scrollWidth>$('#rail').clientWidth)$('#rail').scrollLeft=cur.offsetLeft-$('#rail').offsetLeft-16;
+  if(i>=U.length){finalPage(m); window.scrollTo(0,0); return;}
+  const u=U[i]; m.append(el('div','q-head','<div class="eyebrow">Question '+(i+1)+' of '+U.length+' · about 4 minutes</div><h2>'+u.q+'</h2><p>'+u.intro+'</p>'));
+  u.acts.forEach((a,k)=>m.append(R[a.t](a,aid(i,k)))); m.append(nav(i)); refreshScore(); window.scrollTo(0,0);}
+function finalPage(m){const pts=Object.values(S.done).reduce((s,v)=>s+v,0);
+  m.append(el('div','q-head','<div class="eyebrow">Wrap-up</div><h2>What do we keep from this lecture?</h2><p>You collected '+pts+' of '+TOTAL+' points. A badge is earned when every activity of a question is answered. It turns gold at 80% or more.</p>'));
+  const b=el('section','act'); b.append(el('h3',null,'Badges')); const g=el('div','badges');
+  U.forEach((u,i)=>{const s=unitState(i); g.append(el('div','badge'+(s.all?' got':'')+(s.all&&s.got/s.max>=.8?' gold':''),'<b>'+(s.all?(s.got/s.max>=.8?'★':'✓'):'·')+'</b>'+u.badge+'<br>'+s.got+'/'+s.max));}); b.append(g); m.append(b);
+  const s=el('section','act'); s.append(el('h3',null,'Summary'),el('ul','plain',SUMMARY.map(x=>'<li>'+x+'</li>').join(''))); m.append(s);
+  const t=el('section','act'); t.append(el('h3',null,'Link to the assessment'),el('ul','plain',ASSESS.map(x=>'<li>'+x+'</li>').join(''))); m.append(t);
+  const w=el('section','act'); w.append(el('h3',null,'Seminar preparation'),el('ul','plain',SEMINAR.map(x=>'<li>'+x+'</li>').join(''))); m.append(w);
+  const r=el('section','act'); r.append(el('h3',null,'References'),el('ol','refs',REFS.map(x=>'<li>'+x+'</li>').join(''))); m.append(r);
+  const n=el('div','nav'); const p=el('button','btn ghost','← Back to the questions'); p.onclick=()=>openUnit(U.length-1);
+  const z=el('button','btn ghost','Reset progress'); let armed=false; z.onclick=()=>{if(!armed){armed=true; z.textContent='Press again to confirm'; return;} S={done:{},cur:0}; save(); openUnit(0);}; n.append(p,z); m.append(n); refreshScore();}
+
+U.forEach((u,i)=>{const b=el('button',null,'<span class="n">'+(i+1)+'</span><span>'+u.q+'</span>'); b.onclick=()=>openUnit(i); $('#rail').append(b);});
+{const b=el('button',null,'<span class="n">★</span><span>Wrap-up and badges</span>'); b.onclick=()=>openUnit(U.length); $('#rail').append(b);}
+openUnit(Math.min(S.cur||0,U.length));
+</script>
+</body></html>

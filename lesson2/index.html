@@ -1,0 +1,401 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lecture 2 – Digital Business Strategy and Business Models in Shipping: Interactive Lesson</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap">
+<style>
+/* Layout: a rail of nine questions on the left, one question open at a time on the right, score always in view. */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --soft:#e8eef7; --line:#d3dbe8;
+  --ink:#14213d; --muted:#55627a;
+  --blue:#0b5cab; --blue-ink:#ffffff; --red:#c5162e; --red-soft:#fbe6e9;
+  --ok:#17794c; --ok-soft:#dff3e8; --warn:#9a5b00; --warn-soft:#fbeed5;
+  --display:"Manrope","Commissioner","Segoe UI",Arial,sans-serif;
+  --body:"Commissioner","Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1524; --surface:#172136; --soft:#1f2c47; --line:#30405f;
+  --ink:#e9eef8; --muted:#a3b0c8;
+  --blue:#5aa2f0; --blue-ink:#07192e; --red:#ff7084; --red-soft:#40161f;
+  --ok:#55cf96; --ok-soft:#12382a; --warn:#f0b454; --warn-soft:#3b2c0f; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hublink{display:inline-block;margin-bottom:10px;font-size:.85rem;font-weight:600;color:var(--blue);text-decoration:none}
+.hublink:hover{text-decoration:underline}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;border-bottom:3px solid var(--red);padding-bottom:14px}
+.eyebrow{font-size:.8rem;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.top h1{font-size:clamp(1.5rem,3.4vw,2.2rem)}
+.score{display:flex;gap:18px;align-items:center;font-variant-numeric:tabular-nums}
+.score b{font-family:var(--display);font-size:1.5rem}
+.score small{display:block;color:var(--muted);font-size:.78rem}
+.bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+.grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;margin-top:22px}
+.rail{display:flex;flex-direction:column;gap:6px;align-self:start;position:sticky;top:12px}
+.rail button{display:flex;gap:10px;align-items:flex-start;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:9px 10px;font-size:.92rem;line-height:1.3;color:var(--muted)}
+.rail button .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--ink);font-weight:700;font-size:.8rem}
+.rail button[aria-current="true"]{background:var(--surface);border-color:var(--line);color:var(--ink);font-weight:600}
+.rail button[aria-current="true"] .n{background:var(--blue);color:var(--blue-ink)}
+.rail button.done .n{background:var(--ok);color:var(--surface)}
+main{min-width:0;display:flex;flex-direction:column;gap:20px}
+.q-head{display:flex;flex-direction:column;gap:8px}
+.q-head h2{font-size:clamp(1.45rem,3vw,2rem);color:var(--blue)}
+.q-head p{margin:0;max-width:68ch;color:var(--muted)}
+.act{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.act h3{font-size:1.05rem}
+.act .hint{color:var(--muted);font-size:.9rem;margin:0}
+.tag{align-self:flex-start;font-size:.78rem;letter-spacing:.04em;font-weight:700;color:var(--blue)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.flip{background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:96px}
+.flip strong{font-family:var(--display);font-size:.98rem}
+.flip span{color:var(--muted);font-size:.85rem}
+.flip.open{background:var(--surface);border-style:solid;border-color:var(--blue)}
+.flip.open span{color:var(--ink);font-size:.95rem}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--red-soft);border-color:var(--red)}
+.opt:disabled{cursor:default}
+.fb{border-radius:10px;padding:10px 14px;font-size:.95rem}
+.fb.ok{background:var(--ok-soft);color:var(--ink);border-left:4px solid var(--ok)}
+.fb.no{background:var(--red-soft);color:var(--ink);border-left:4px solid var(--red)}
+.fb.info{background:var(--warn-soft);border-left:4px solid var(--warn)}
+.match{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px 14px}
+.match .col{display:flex;flex-direction:column;gap:8px}
+.chip{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;text-align:left;font-size:.93rem}
+.chip.sel{border-color:var(--blue);background:var(--soft);font-weight:600}
+.chip.right{background:var(--ok-soft);border-color:var(--ok)}
+.chip.shake{border-color:var(--red);background:var(--red-soft)}
+.deck{background:var(--soft);border-radius:12px;padding:16px;font-size:1.05rem;font-weight:500;text-align:center}
+.buckets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.btn{background:var(--blue);color:var(--blue-ink);border:0;border-radius:10px;padding:10px 18px;font-weight:600}
+.btn.ghost{background:none;color:var(--blue);border:1.5px solid var(--blue)}
+.btn:disabled{opacity:.45;cursor:default}
+.done-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--ok-soft);border-radius:10px;padding:10px 14px}
+.story{background:var(--soft);border-radius:12px;padding:14px 16px}
+.story p{margin:0 0 6px}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.badge{border:1.5px dashed var(--line);border-radius:12px;padding:12px 8px;text-align:center;color:var(--muted);font-size:.85rem}
+.badge b{display:block;font-family:var(--display);font-size:1.3rem}
+.badge.got{border-style:solid;border-color:var(--ok);background:var(--ok-soft);color:var(--ink)}
+.badge.gold{border-color:var(--warn);background:var(--warn-soft)}
+.note{font-size:.8rem;color:var(--muted);font-style:italic;margin:0}
+.videowrap{position:relative;padding-bottom:56.25%;height:0;border-radius:10px;overflow:hidden;background:#000}
+.videowrap iframe,.videowrap video{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.refs{font-size:.85rem;color:var(--muted);padding-left:18px;margin:0;display:flex;flex-direction:column;gap:4px}
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:70ch}
+@media (max-width:820px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .rail button{flex:none;max-width:210px}
+  .match{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+<div class="wrap">
+  <a class="hublink" href="../index.html">&larr; All lessons</a>
+  <header class="top">
+    <div>
+      <div class="eyebrow">Digital Business &amp; E-Commerce &middot; BSc (Hons) Maritime Business &middot; Lecture 2</div>
+      <h1>Digital Business Strategy and Business Models in Shipping</h1>
+    </div>
+    <div class="score" aria-live="polite">
+      <div><b id="pts">0</b><small>points of <span id="max">0</span></small></div>
+      <div><b id="bdg">0/9</b><small>badges</small></div>
+    </div>
+  </header>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <div class="grid">
+    <nav class="rail" id="rail" aria-label="Lesson questions"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+
+<script>
+//TITLE: Lecture 2 – Digital Business Strategy and Business Models in Shipping: Interactive Lesson
+//EYEBROW: Digital Business &amp; E-Commerce &middot; BSc (Hons) Maritime Business &middot; Lecture 2
+//H1: Digital Business Strategy and Business Models in Shipping
+const KEY='dbe-l2-progress';
+const U = [
+{ badge:'Strategy', q:'What is digital business strategy?',
+  intro:'Bharadwaj et al. (2013) define it as organisational strategy that is formulated and executed by using digital resources to create differential value.',
+  acts:[
+   {t:'reveal', title:'Think first, then open', cards:[
+     ['Is it an IT plan?','No. Digital strategy is not a separate IT plan. It is part of corporate strategy.'],
+     ['Which three questions does it answer?','Where to compete, how to create value and which digital capabilities are needed.'],
+     ['Who defined it?','Bharadwaj et al. (2013): organisational strategy formulated and executed by using digital resources to create differential value.']]},
+   {t:'video', title:'Video: Solving customer needs — Maersk’s innovative approach to digital logistics', src:'Maersk (YouTube)', yt:'RIdbUvpkNcc', ask:'Identify how Maersk links its digital tools to the value it offers customers.'},
+   {t:'mcq', q:'The IT manager presents a “digital strategy” that lists servers and software licences. What is missing?', o:[
+     ['The corporate questions: where to compete, how to create value, which capabilities are needed',1,'Digital strategy is part of corporate strategy, not a separate IT plan.'],
+     ['A longer list of licences',0,'Lists of technology do not make a strategy. The corporate questions do.'],
+     ['Nothing: that is what digital strategy means',0,'Digital strategy is formulated with digital resources to create differential value, inside corporate strategy.']]}
+  ]},
+{ badge:'Four themes', q:'Scope, scale, speed or sources of value?',
+  intro:'Bharadwaj et al. (2013) describe four themes of digital business strategy. Each one changes shape in a shipping context.',
+  acts:[
+   {t:'match', title:'The four themes in shipping', hint:'Tap a theme, then its maritime meaning.', pairs:[
+     ['Scope','Strategy covers vessels, terminals, inland logistics and customer services together.'],
+     ['Scale','Cloud platforms serve thousands of vessels or shipments at low extra cost.'],
+     ['Speed','Real-time data shortens decisions on routing, berthing and pricing.'],
+     ['Sources of value','Value comes from data, services and coordination across the network.']]},
+   {t:'mcq', q:'A carrier’s booking platform adds 2,000 extra shipments a week with almost no added cost. Which theme is that?', o:[
+     ['Scale: cloud platforms serve thousands of shipments at low extra cost',1,'Digital capacity grows without matching growth in cost — the scale theme of Bharadwaj et al. (2013).'],
+     ['Scope',0,'Scope concerns how far the strategy reaches across vessels, terminals, inland logistics and services.'],
+     ['Speed',0,'Speed concerns how fast decisions are made with real-time data.']]}
+  ]},
+{ badge:'Process', q:'How is a digital strategy made?',
+  intro:'Chaffey et al. (2019) describe the strategy process in four stages, supported by classic analysis tools: PESTEL, Five Forces and SWOT.',
+  acts:[
+   {t:'match', title:'The strategy process (Chaffey et al., 2019)', hint:'Tap a stage, then its content.', pairs:[
+     ['Strategic analysis','Review internal resources and processes, and the external environment.'],
+     ['Strategic objectives','Set measurable goals, such as lower fuel use or shorter port stays.'],
+     ['Strategy definition','Select options and set priorities.'],
+     ['Implementation','Plan projects, change management and performance measurement.']]},
+   {t:'classify', title:'Which analysis tool fits?', hint:'Six analysis questions, three tools.', buckets:['PESTEL','Five Forces','SWOT'], items:[
+     ['How will new IMO regulation and fuel prices affect us?',0,'External forces such as regulation, fuel prices, trade flows and technology belong to PESTEL.'],
+     ['How does carrier consolidation change rivalry in our trades?',1,'Industry structure, such as consolidation and alliances, belongs to Five Forces.'],
+     ['Do our internal data skills match the market opportunity we see?',2,'SWOT links internal capabilities with external opportunities and threats.'],
+     ['Which technologies are maturing that could change our operations?',0,'Technological forces are the T in PESTEL.'],
+     ['How much bargaining power do large shippers hold over rates?',1,'Buyer power is one of the Five Forces.'],
+     ['Which weakness would stop us from exploiting a new digital service?',2,'Weakness against opportunity is a SWOT question.']]},
+   {t:'mcq', q:'Which of these is a well-formed digital strategy objective?', o:[
+     ['Issue all bills of lading on one trade lane in electronic form within two years',1,'Measurable, bounded and dated — like cutting waiting time at anchor through Just-in-Time arrival planning, or giving customers status updates without manual requests.'],
+     ['Become generally more digital',0,'Objectives must be measurable. Compare: cut fuel consumption per nautical mile through voyage optimisation software.'],
+     ['Buy artificial intelligence',0,'A purchase is not an objective. Objectives state measurable goals.']]}
+  ]},
+{ badge:'Positioning', q:'Cost leadership, differentiation or focus?',
+  intro:'The generic strategies take a digital shape in shipping: automation lowers cost, premium digital services differentiate, and specialised services focus on one segment.',
+  acts:[
+   {t:'classify', title:'Which generic strategy is at work?', hint:'Six digital moves, three strategies.', buckets:['Cost leadership','Differentiation','Focus'], items:[
+     ['An automated terminal lowers the cost per container move.',0,'Automation and data lower the cost per move or per voyage.'],
+     ['A carrier offers premium reefer monitoring to cargo owners.',1,'A premium digital service differentiates the offer.'],
+     ['A provider builds digital services only for offshore energy cargo.',2,'Specialised digital services for one segment: focus.'],
+     ['Voyage optimisation cuts fuel cost across the whole fleet.',0,'Lower cost per voyage is cost leadership.'],
+     ['Emissions reports for each shipment attract green-minded shippers.',1,'A service others do not offer: differentiation.'],
+     ['A niche platform serves only cruise-ship provisioning.',2,'One segment, one specialised service: focus.']]},
+   {t:'mcq', q:'Why can the same technology, such as data analytics, serve different generic strategies?', o:[
+     ['Because strategy decides how the technology is used: to cut cost, to differentiate or to serve a niche',1,'The technology is neutral. The strategic intent gives it direction.'],
+     ['Because technology makes strategy unnecessary',0,'Technology without strategic intent produces projects without direction.'],
+     ['It cannot: each technology belongs to one strategy',0,'Analytics appears in cost, differentiation and focus strategies alike.']]}
+  ]},
+{ badge:'Value chain', q:'Where in the value chain is value created?',
+  intro:'Porter (1985) separates primary and support activities. Digital technologies change how each activity creates value and how activities connect — and in shipping, value is created across a network of firms.',
+  acts:[
+   {t:'match', title:'The value chain of a shipping company', hint:'Tap a primary activity, then its maritime content.', pairs:[
+     ['Inbound logistics','Bunkers, spare parts, provisions and crew supplied to the vessel.'],
+     ['Operations','Navigation, cargo handling, voyage execution and maintenance.'],
+     ['Outbound logistics','Cargo delivery, release at port and documentation.'],
+     ['Marketing and sales','Chartering, contracts and customer relationship management.'],
+     ['Service','Claims handling, cargo tracking and customer support.']]},
+   {t:'mcq', q:'Which of these is a support activity in Porter’s model?', o:[
+     ['Technology development, such as in-house data teams and partnerships with technology firms',1,'Support activities are firm infrastructure, human resource management, technology development and procurement.'],
+     ['Navigation and cargo handling',0,'Those are operations, a primary activity.'],
+     ['Chartering and contracts',0,'That is marketing and sales, a primary activity.']]},
+   {t:'mcq', q:'Why does this lecture move from value chain to value network?', o:[
+     ['In shipping, carriers, ports, forwarders, hauliers and authorities together produce the door-to-door service',1,'Value is created across a network of firms, not inside one firm. Digital platforms coordinate this network and reduce transaction costs.'],
+     ['Because the value chain no longer exists',0,'The chain still describes each firm. The network describes how firms create value together.'],
+     ['Because ports create all the value alone',0,'No single party produces the door-to-door service alone.']]}
+  ]},
+{ badge:'Business models', q:'How does a carrier create and capture value?',
+  intro:'Teece (2010): a business model describes how a firm creates and delivers value to customers and converts payments into profit. Osterwalder and Pigneur (2010) describe it in nine building blocks — and digital technologies can change every block.',
+  acts:[
+   {t:'match', title:'Canvas blocks of a container carrier', hint:'Tap a building block, then the carrier example.', pairs:[
+     ['Customer segments','Shippers, freight forwarders, large cargo owners.'],
+     ['Value propositions','Reliable schedules, end-to-end visibility, lower-emission options.'],
+     ['Channels','Account managers and digital interfaces (APIs).'],
+     ['Revenue streams','Freight rates, surcharges, logistics services.'],
+     ['Key resources','Vessels, containers, terminals, data and IT systems.'],
+     ['Cost structure','Fuel, vessel capital, port charges, crew, IT.']]},
+   {t:'reveal', title:'Data-driven business models', cards:[
+     ['Data as a product','Vessel tracking and market intelligence services built on AIS data.'],
+     ['Data-enhanced services','Fuel performance or emissions reports provided to customers.'],
+     ['Servitisation','Engine makers sell performance-based service agreements, not only equipment.']]},
+   {t:'mcq', q:'An engine maker stops selling only engines and starts selling guaranteed uptime with performance-based fees. What is this called?', o:[
+     ['Servitisation',1,'Selling services and outcomes in addition to products. Digital monitoring makes the performance measurable.'],
+     ['Cost leadership',0,'This is a change of business model, not a cost position.'],
+     ['Digitisation',0,'Digitisation converts analogue information to digital form. This changes what is sold.']]}
+  ]},
+{ badge:'Platforms', q:'What does a platform add to shipping?',
+  intro:'A platform connects user groups and creates value from their interaction (Parker et al., 2016). Maritime examples include DNV Veracity and Kongsberg Vessel Insight.',
+  acts:[
+   {t:'reveal', title:'Two maritime platforms', cards:[
+     ['DNV Veracity','An industrial data platform where maritime companies share and use verified data.'],
+     ['Kongsberg Vessel Insight','Collects vessel data and delivers it to shore-based applications.'],
+     ['What a platform is','A system that connects user groups and creates value from their interaction (Parker et al., 2016).']]},
+   {t:'video', title:'Video: Building a trusted maritime ecosystem with Veracity by DNV', src:'DNV (YouTube)', yt:'ZZPnX6za9iU', ask:'What makes a data platform acceptable to companies that compete with each other?'},
+   {t:'mcq', q:'Since the late 2010s, how has Maersk repositioned itself?', o:[
+     ['From an ocean carrier to an integrated logistics company',1,'Digital tools connect ocean, terminal, inland, warehousing and customs services for the customer. For the seminar: which capabilities does this strategy need that a pure ocean carrier does not?'],
+     ['From logistics back to pure ocean carriage',0,'The move went the other way: from ocean carrier to integrated logistics.'],
+     ['Out of shipping entirely',0,'Maersk remains in shipping, with an integrated logistics strategy around it.']]}
+  ]},
+{ badge:'Change', q:'Why do digital initiatives fail, and what do leaders do about it?',
+  intro:'Projects fail when technology is bought without a clear business problem, processes stay the same, staff lack training or trust, and data quality is poor. Kotter (1996) gives leaders an eight-step path.',
+  acts:[
+   {t:'mcq', q:'A new tool adds work instead of removing it, and staff quietly return to spreadsheets. Which failure pattern is this?', o:[
+     ['Processes stayed the same, so the tool only added effort',1,'The four failure patterns: no clear business problem, unchanged processes, untrained or distrustful staff, and poor data quality.'],
+     ['The tool was too cheap',0,'Price is not among the failure patterns. Unchanged processes are.'],
+     ['Staff are simply lazy',0,'Staff respond to workload and trust. The process around the tool failed, not the people.']]},
+   {t:'match', title:'Kotter’s eight steps for leading change (1996)', hint:'Tap a pair of steps, then its content in a shipping company.', pairs:[
+     ['Steps 1–2','Create urgency. Build a guiding coalition of senior managers, masters and IT staff.'],
+     ['Steps 3–4','Develop a clear digital vision. Communicate it to office and sea staff.'],
+     ['Steps 5–6','Remove barriers and deliver short-term wins, such as one pilot vessel.'],
+     ['Steps 7–8','Scale the change to the fleet and anchor new practices in company culture.']]},
+   {t:'classify', title:'Whose skill gap is it?', hint:'Six needs, three groups.', buckets:['Seafarers','Shore staff','Leaders'], items:[
+     ['Digital skills for new bridge and engine systems.',0,'Seafarers operate the new systems on board.'],
+     ['Cyber hygiene in daily work at sea.',0,'Cyber hygiene on board is a seafarer skill.'],
+     ['Data literacy to interpret dashboards and analytics.',1,'Shore staff read and act on the analytics.'],
+     ['Judging whether a dashboard number can be trusted.',1,'Interpreting data quality is shore-side data literacy.'],
+     ['Linking digital projects to business outcomes.',2,'Leaders connect projects to the business case.'],
+     ['Deciding which digital investment gets priority.',2,'Investment priorities are a leadership task.']]},
+   {t:'mcq', q:'How is digital value measured according to this lecture?', o:[
+     ['Define KPIs before the project, compare pilot results with a baseline, then decide whether to scale',1,'Examples: fuel per nautical mile, hours in port, document processing time, schedule reliability and unplanned downtime. Governance adds a steering group, data governance and security designed in from the start.'],
+     ['Count the number of tools purchased',0,'Tool counts measure spending, not value.'],
+     ['Measure only after full fleet rollout',0,'KPIs are defined before the project starts, and pilots are compared with a baseline first.']]}
+  ]},
+{ badge:'Decision', q:'What would you decide?',
+  intro:'A scenario that combines what came before: strategy, business models, platforms and change management. Each choice leads to a different continuation.',
+  acts:[
+   {t:'branch', title:'Scenario: you are the new strategy manager of a feeder carrier'}
+  ]}
+];
+
+const B = {
+ start:{txt:['A regional feeder carrier with 15 vessels hires you. The board wants a digital strategy because competitors offer customers live tracking and emissions reports.','Where do you start?'],
+  ch:[['Strategic analysis: PESTEL, Five Forces and SWOT before any purchase','analysis',2],['Copy the market leader’s platform immediately','copy',0],['Launch five pilot tools at once and keep what sticks','pilots',1]]},
+ analysis:{fb:'Analysis first: you learn where to compete, how to create value and which capabilities are missing.',
+  txt:['The analysis shows a gap: large shippers want shipment visibility and verified emissions data, and your systems hold neither.','What objective do you set?'],
+  ch:[['A measurable one: automated status updates and verified emissions reports on two trade lanes within 18 months','end',2,'Measurable, bounded and dated. KPIs can now be defined before the project starts.'],['Become the most digital feeder carrier in the region','end',0,'A slogan, not an objective. It cannot be measured or dated.'],['Buy an AI platform and decide the goal later','end',1,'Technology bought without a clear business problem is the first failure pattern.']]},
+ copy:{fb:'The leader’s platform fits the leader’s strategy, scale and capabilities — not necessarily yours.',
+  txt:['Six months later. The copied platform needs data your systems do not produce, and the fees scale with volume you do not have.','What now?'],
+  ch:[['Step back and run the analysis you skipped, then re-scope the platform to your segment','end',2,'Strategy defines the platform, not the other way round. Focus on your segment’s needs.'],['Keep paying and hope volume comes','end',0,'Cost without a matching value proposition drains the budget.'],['Cancel everything digital for two years','end',1,'Retreat avoids losses but leaves the customer demand unanswered.']]},
+ pilots:{fb:'Five pilots without coordination is the Fashionista pattern: many pilots, little coordination.',
+  txt:['Two pilots show promise, three are abandoned. Staff are confused about priorities.','What next?'],
+  ch:[['Pick the two with measured value, define KPIs and scale them with proper change management','end',2,'Short-term wins exist. Kotter’s later steps — scaling and anchoring — turn them into change.'],['Start five new pilots to replace the dead ones','end',0,'More uncoordinated pilots deepen the Fashionista pattern.'],['Declare the experiment finished and archive the results','end',1,'The learning is captured, but no value reaches the customer.']]},
+ end:{txt:['Rollout begins. Masters complain about double data entry, and office staff distrust the dashboard numbers.','How do you respond?'],
+  ch:[['Fix the process, train sea and shore staff, and publish the KPI baseline so progress is visible','fin',2,'People, skills and measurement decide success — change management is not an afterthought.'],['Issue a memo ordering everyone to use the new system','fin',1,'Orders without training and process change breed quiet resistance.'],['Disable the old spreadsheets overnight','fin',0,'Removing the fallback before trust exists risks operations and morale.']]}
+};
+const VERDICT=['You built the strategy the way the lecture teaches: analysis, measurable objectives, a scoped platform and managed change.','Parts worked, but skipped analysis or weak change management limited the value. Try again with other choices.','Technology was bought without strategy, and people were left behind. Try again.'];
+const SUMMARY=['<b>Digital strategy is corporate strategy.</b> It must define where value is created, not only which technology to buy.','<b>Business models are changing.</b> Data, services and platforms add new sources of value to freight revenue.','<b>Change management decides success.</b> People, skills, governance and measurement matter as much as technology.'];
+const ASSESS=['A DTO models how an organisation operationalises its business model (Gartner, 2022).','The value chain and the Business Model Canvas help identify what a shipping DTO must represent.','Compare a carrier’s canvas with that of a retailer or manufacturer to find common and distinct DTO features.'];
+const SEMINAR=['Map the value chain of a ship management company. Which activity would gain most from digitalisation?','Complete a Business Model Canvas for a port operator. Which blocks change if the port adopts a digital twin?','Why might a medium-sized shipowner resist joining a data-sharing platform?'];
+const REFS = ['Bharadwaj, A., El Sawy, O.A., Pavlou, P.A. and Venkatraman, N. (2013) Digital business strategy: toward a next generation of insights. MIS Quarterly, 37(2), 471–482. https://doi.org/10.25300/MISQ/2013/37:2.3','Chaffey, D., Hemphill, T. and Edmundson-Bird, D. (2019) Digital Business and E-commerce Management. 7th edn. Harlow: Pearson.','Kotter, J.P. (1996) Leading Change. Boston: Harvard Business School Press.','Kreutzer, R.T. (2022) Toolbox Digital Business: Leadership, Business Models, Technologies and Change. Wiesbaden: Springer.','Osterwalder, A. and Pigneur, Y. (2010) Business Model Generation. Hoboken, NJ: Wiley.','Parker, G., Van Alstyne, M. and Choudary, S.P. (2016) Platform Revolution. New York: W.W. Norton.','Porter, M.E. (1985) Competitive Advantage: Creating and Sustaining Superior Performance. New York: Free Press.','Teece, D.J. (2010) Business models, business strategy and innovation. Long Range Planning, 43(2–3), 172–194. https://doi.org/10.1016/j.lrp.2009.07.003'];
+
+</script>
+<script>
+/* ---------------- engine ---------------- */
+let S={done:{},cur:0};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null'); if(r&&r.done) S=r;}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=(s,r=document)=>r.querySelector(s);
+const el=(tag,cls,html)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;};
+const shuffle=a=>{a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a;};
+const maxOf=a=>a.t==='mcq'?1:a.t==='match'?a.pairs.length:a.t==='classify'?a.items.length:a.t==='branch'?6:0;
+const aid=(u,i)=>'u'+u+'a'+i;
+const TOTAL=U.reduce((s,u)=>s+u.acts.reduce((t,a)=>t+maxOf(a),0),0);
+function unitState(ui){let got=0,max=0,all=true; U[ui].acts.forEach((a,i)=>{const m=maxOf(a); if(!m)return; max+=m; const d=S.done[aid(ui,i)]; if(d==null)all=false; else got+=d;}); return {got,max,all};}
+function refreshScore(){
+  const pts=Object.values(S.done).reduce((s,v)=>s+v,0); let b=0,answered=0,scored=0;
+  U.forEach((u,ui)=>{const st=unitState(ui); if(st.all)b++; u.acts.forEach((a,i)=>{if(maxOf(a)){scored++; if(S.done[aid(ui,i)]!=null)answered++;}});
+    const btn=$('#rail').children[ui]; if(btn){btn.classList.toggle('done',st.all); $('.n',btn).textContent=st.all?'✓':ui+1;}});
+  $('#pts').textContent=pts; $('#max').textContent=TOTAL; $('#bdg').textContent=b+'/'+U.length; $('#prog').style.width=(100*answered/scored)+'%';
+}
+function finish(box,id,pts,max,rerender){
+  S.done[id]=pts; save(); refreshScore();
+  const row=el('div','done-row','<span><b>Completed:</b> '+pts+' of '+max+' points</span>');
+  const b=el('button','btn ghost','Retry'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); rerender();}; row.append(b); box.append(row);
+}
+function shell(a,tag){const box=el('section','act'); box.append(el('span','tag',tag)); if(a.title||a.q)box.append(el('h3',null,a.title||a.q)); if(a.hint)box.append(el('p','hint',a.hint)); return box;}
+function doneView(a,id,box,again){const m=maxOf(a); const row=el('div','done-row','<span><b>Completed:</b> '+S.done[id]+' of '+m+' points</span>'); const b=el('button','btn ghost','Retry'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); again();}; row.append(b); box.append(row);}
+
+function reveal(a){const box=shell(a,'Discover'); const g=el('div','cards');
+  a.cards.forEach(c=>{const b=el('button','flip','<strong>'+c[0]+'</strong><span>Tap for the answer</span>'); b.setAttribute('aria-expanded','false');
+    b.onclick=()=>{const o=b.classList.toggle('open'); b.setAttribute('aria-expanded',o); $('span',b).textContent=o?c[1]:'Tap for the answer';}; g.append(b);});
+  box.append(g); return box;}
+
+function mcq(a,id){const box=shell(a,'Question'); const body=el('div','opts'); box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.fb,.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const c=a.o.find(o=>o[1]); body.append(el('div','fb ok','<b>'+c[0]+'.</b> '+c[2])); doneView(a,id,box,draw); return;}
+    shuffle(a.o).forEach(o=>{const b=el('button','opt',o[0]); b.onclick=()=>{
+      [...body.children].forEach(x=>x.disabled=true); b.classList.add(o[1]?'right':'wrong');
+      box.append(el('div','fb '+(o[1]?'ok':'no'),(o[1]?'<b>Correct.</b> ':'<b>Not quite.</b> ')+o[2]));
+      if(!o[1]){const c=a.o.find(x=>x[1]); box.append(el('div','fb ok','<b>Correct answer:</b> '+c[0]+'. '+c[2]));}
+      finish(box,id,o[1]?1:0,1,draw);}; body.append(b);});};
+  draw(); return box;}
+
+function match(a,id){const box=shell(a,'Match'); const body=el('div','match'); const msg=el('div','fb info'); msg.hidden=true; box.append(body,msg);
+  const draw=()=>{body.innerHTML=''; msg.hidden=true; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const c=el('div','col'); c.style.gridColumn='1/-1'; a.pairs.forEach(p=>c.append(el('div','chip right','<b>'+p[0]+':</b> '+p[1]))); body.append(c); doneView(a,id,box,draw); return;}
+    let sel=null,left=a.pairs.length,pts=0; const missed=new Set();
+    const L=el('div','col'),R=el('div','col'); body.append(L,R);
+    a.pairs.forEach((p,i)=>{const b=el('button','chip',p[0]); b.onclick=()=>{[...L.children].forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); sel=i;}; L.append(b);});
+    shuffle(a.pairs.map((p,i)=>i)).forEach(i=>{const b=el('button','chip',a.pairs[i][1]); b.onclick=()=>{
+      if(sel==null){msg.hidden=false; msg.className='fb info'; msg.textContent='Pick a term from the left column first.'; return;}
+      if(sel===i){b.classList.add('right'); b.disabled=true; const l=L.children[i]; l.classList.remove('sel'); l.classList.add('right'); l.disabled=true;
+        if(!missed.has(i))pts++; left--; sel=null; msg.hidden=false; msg.className='fb ok'; msg.innerHTML='<b>Correct.</b> '+a.pairs[i][0]+': '+a.pairs[i][1];
+        if(!left)finish(box,id,pts,a.pairs.length,draw);
+      }else{missed.add(sel); b.classList.add('shake'); setTimeout(()=>b.classList.remove('shake'),500); msg.hidden=false; msg.className='fb no';
+        msg.innerHTML='<b>Not a match.</b> This description belongs to another term. Try again.';}}; R.append(b);});};
+  draw(); return box;}
+
+function classify(a,id){const box=shell(a,'Sort'); const body=el('div'); body.style.cssText='display:flex;flex-direction:column;gap:12px'; box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const ul=el('ul','plain'); a.items.forEach(it=>ul.append(el('li',null,'<b>'+a.buckets[it[1]]+':</b> '+it[0]))); body.append(ul); doneView(a,id,box,draw); return;}
+    const order=shuffle(a.items); let k=0,pts=0;
+    const cnt=el('p','hint'),deck=el('div','deck'),bk=el('div','buckets'),fb=el('div','fb'),next=el('button','btn','Next card'); fb.hidden=true; next.hidden=true; next.style.alignSelf='center';
+    body.append(cnt,deck,bk,fb,next);
+    const show=()=>{const it=order[k]; cnt.textContent='Card '+(k+1)+' of '+order.length; deck.textContent=it[0]; fb.hidden=true; next.hidden=true; bk.innerHTML='';
+      a.buckets.forEach((name,bi)=>{const b=el('button','btn ghost',name); b.onclick=()=>{const ok=bi===it[1]; if(ok)pts++; [...bk.children].forEach(x=>x.disabled=true);
+        fb.hidden=false; fb.className='fb '+(ok?'ok':'no'); fb.innerHTML=(ok?'<b>Correct.</b> ':'<b>No.</b> The right category is “'+a.buckets[it[1]]+'”. ')+it[2];
+        if(k<order.length-1){next.hidden=false; next.focus();} else finish(box,id,pts,order.length,draw);}; bk.append(b);});};
+    next.onclick=()=>{k++; show();}; show();};
+  draw(); return box;}
+
+function branch(a,id){const box=shell(a,'Decision scenario'); box.append(el('p','note','A hypothetical scenario. The company and the events are not real.')); const body=el('div'); body.style.cssText='display:flex;flex-direction:column;gap:12px'; box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){body.append(el('div','story','<p>You completed the scenario. Press “Retry” to see where the other choices lead.</p>')); doneView(a,id,box,draw); return;}
+    let pts=0,step=0;
+    const go=(key,prev)=>{body.innerHTML=''; if(prev)body.append(el('div','fb '+(prev.p===2?'ok':prev.p===1?'info':'no'),'<b>'+(prev.p===2?'Good choice.':prev.p===1?'Partial solution.':'Risky choice.')+'</b> '+prev.t));
+      if(key==='fin'){const v=VERDICT[pts>=5?0:pts>=3?1:2];
+        body.append(el('div','story','<p><b>Debrief</b></p><p>'+v+'</p>')); finish(box,id,pts,6,draw); return;}
+      const n=B[key]; step++; const st=el('div','story','<p class="hint" style="margin:0 0 6px">Decision '+step+' of 3</p>'+n.txt.map(t=>'<p>'+t+'</p>').join('')); body.append(st);
+      const o=el('div','opts'); n.ch.forEach(c=>{const b=el('button','opt',c[0]); b.onclick=()=>{pts+=c[2]; go(c[1],{p:c[2],t:c[3]||B[c[1]].fb});}; o.append(b);}); body.append(o);};
+    go('start');};
+  draw(); return box;}
+
+function video(a){const box=shell(a,'Video');
+  if(a.yt){const w=el('div','videowrap'); w.innerHTML='<iframe src="https://www.youtube.com/embed/'+a.yt+'" title="Video player" loading="lazy" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>'; box.append(w);}
+  else if(a.file){const w=el('div','videowrap'); w.innerHTML='<video controls preload="metadata" src="'+a.file+'"></video>'; box.append(w);}
+  box.append(el('p','hint','Source: '+a.src+'.'),el('div','story','<p><b>While watching:</b> '+a.ask+'</p>'));
+  if(a.yt){const l=el('a','btn ghost','Open on YouTube'); l.href='https://www.youtube.com/watch?v='+a.yt; l.target='_blank'; l.rel='noopener'; l.style.cssText='align-self:flex-start;text-decoration:none'; box.append(l);}
+  return box;}
+
+const R={reveal,mcq,match,classify,branch,video};
+
+function nav(i){const n=el('div','nav'); const p=el('button','btn ghost','← Previous'); p.disabled=i===0; p.onclick=()=>openUnit(i-1);
+  const x=el('button','btn',i<U.length-1?'Next question →':'Wrap-up →'); x.onclick=()=>openUnit(i+1); n.append(p,x); return n;}
+function openUnit(i){S.cur=i; save(); const m=$('#main'); m.innerHTML='';
+  [...$('#rail').children].forEach((b,k)=>b.setAttribute('aria-current',k===i));
+  const cur=$('#rail').children[i]; if(cur&&$('#rail').scrollWidth>$('#rail').clientWidth)$('#rail').scrollLeft=cur.offsetLeft-$('#rail').offsetLeft-16;
+  if(i>=U.length){finalPage(m); window.scrollTo(0,0); return;}
+  const u=U[i]; m.append(el('div','q-head','<div class="eyebrow">Question '+(i+1)+' of '+U.length+' · about 4 minutes</div><h2>'+u.q+'</h2><p>'+u.intro+'</p>'));
+  u.acts.forEach((a,k)=>m.append(R[a.t](a,aid(i,k)))); m.append(nav(i)); refreshScore(); window.scrollTo(0,0);}
+function finalPage(m){const pts=Object.values(S.done).reduce((s,v)=>s+v,0);
+  m.append(el('div','q-head','<div class="eyebrow">Wrap-up</div><h2>What do we keep from this lecture?</h2><p>You collected '+pts+' of '+TOTAL+' points. A badge is earned when every activity of a question is answered. It turns gold at 80% or more.</p>'));
+  const b=el('section','act'); b.append(el('h3',null,'Badges')); const g=el('div','badges');
+  U.forEach((u,i)=>{const s=unitState(i); g.append(el('div','badge'+(s.all?' got':'')+(s.all&&s.got/s.max>=.8?' gold':''),'<b>'+(s.all?(s.got/s.max>=.8?'★':'✓'):'·')+'</b>'+u.badge+'<br>'+s.got+'/'+s.max));}); b.append(g); m.append(b);
+  const s=el('section','act'); s.append(el('h3',null,'Summary'),el('ul','plain',SUMMARY.map(x=>'<li>'+x+'</li>').join(''))); m.append(s);
+  const t=el('section','act'); t.append(el('h3',null,'Link to the assessment'),el('ul','plain',ASSESS.map(x=>'<li>'+x+'</li>').join(''))); m.append(t);
+  const w=el('section','act'); w.append(el('h3',null,'Seminar preparation'),el('ul','plain',SEMINAR.map(x=>'<li>'+x+'</li>').join(''))); m.append(w);
+  const r=el('section','act'); r.append(el('h3',null,'References'),el('ol','refs',REFS.map(x=>'<li>'+x+'</li>').join(''))); m.append(r);
+  const n=el('div','nav'); const p=el('button','btn ghost','← Back to the questions'); p.onclick=()=>openUnit(U.length-1);
+  const z=el('button','btn ghost','Reset progress'); let armed=false; z.onclick=()=>{if(!armed){armed=true; z.textContent='Press again to confirm'; return;} S={done:{},cur:0}; save(); openUnit(0);}; n.append(p,z); m.append(n); refreshScore();}
+
+U.forEach((u,i)=>{const b=el('button',null,'<span class="n">'+(i+1)+'</span><span>'+u.q+'</span>'); b.onclick=()=>openUnit(i); $('#rail').append(b);});
+{const b=el('button',null,'<span class="n">★</span><span>Wrap-up and badges</span>'); b.onclick=()=>openUnit(U.length); $('#rail').append(b);}
+openUnit(Math.min(S.cur||0,U.length));
+</script>
+</body></html>

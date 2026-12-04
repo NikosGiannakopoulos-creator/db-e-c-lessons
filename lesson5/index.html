@@ -1,0 +1,410 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lecture 5 – AI and Machine Learning in Shipping: Interactive Lesson</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap">
+<style>
+/* Layout: a rail of nine questions on the left, one question open at a time on the right, score always in view. */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --soft:#e8eef7; --line:#d3dbe8;
+  --ink:#14213d; --muted:#55627a;
+  --blue:#0b5cab; --blue-ink:#ffffff; --red:#c5162e; --red-soft:#fbe6e9;
+  --ok:#17794c; --ok-soft:#dff3e8; --warn:#9a5b00; --warn-soft:#fbeed5;
+  --display:"Manrope","Commissioner","Segoe UI",Arial,sans-serif;
+  --body:"Commissioner","Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1524; --surface:#172136; --soft:#1f2c47; --line:#30405f;
+  --ink:#e9eef8; --muted:#a3b0c8;
+  --blue:#5aa2f0; --blue-ink:#07192e; --red:#ff7084; --red-soft:#40161f;
+  --ok:#55cf96; --ok-soft:#12382a; --warn:#f0b454; --warn-soft:#3b2c0f; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hublink{display:inline-block;margin-bottom:10px;font-size:.85rem;font-weight:600;color:var(--blue);text-decoration:none}
+.hublink:hover{text-decoration:underline}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;border-bottom:3px solid var(--red);padding-bottom:14px}
+.eyebrow{font-size:.8rem;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.top h1{font-size:clamp(1.5rem,3.4vw,2.2rem)}
+.score{display:flex;gap:18px;align-items:center;font-variant-numeric:tabular-nums}
+.score b{font-family:var(--display);font-size:1.5rem}
+.score small{display:block;color:var(--muted);font-size:.78rem}
+.bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+.grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;margin-top:22px}
+.rail{display:flex;flex-direction:column;gap:6px;align-self:start;position:sticky;top:12px}
+.rail button{display:flex;gap:10px;align-items:flex-start;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:9px 10px;font-size:.92rem;line-height:1.3;color:var(--muted)}
+.rail button .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--ink);font-weight:700;font-size:.8rem}
+.rail button[aria-current="true"]{background:var(--surface);border-color:var(--line);color:var(--ink);font-weight:600}
+.rail button[aria-current="true"] .n{background:var(--blue);color:var(--blue-ink)}
+.rail button.done .n{background:var(--ok);color:var(--surface)}
+main{min-width:0;display:flex;flex-direction:column;gap:20px}
+.q-head{display:flex;flex-direction:column;gap:8px}
+.q-head h2{font-size:clamp(1.45rem,3vw,2rem);color:var(--blue)}
+.q-head p{margin:0;max-width:68ch;color:var(--muted)}
+.act{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.act h3{font-size:1.05rem}
+.act .hint{color:var(--muted);font-size:.9rem;margin:0}
+.tag{align-self:flex-start;font-size:.78rem;letter-spacing:.04em;font-weight:700;color:var(--blue)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.flip{background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:96px}
+.flip strong{font-family:var(--display);font-size:.98rem}
+.flip span{color:var(--muted);font-size:.85rem}
+.flip.open{background:var(--surface);border-style:solid;border-color:var(--blue)}
+.flip.open span{color:var(--ink);font-size:.95rem}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--red-soft);border-color:var(--red)}
+.opt:disabled{cursor:default}
+.fb{border-radius:10px;padding:10px 14px;font-size:.95rem}
+.fb.ok{background:var(--ok-soft);color:var(--ink);border-left:4px solid var(--ok)}
+.fb.no{background:var(--red-soft);color:var(--ink);border-left:4px solid var(--red)}
+.fb.info{background:var(--warn-soft);border-left:4px solid var(--warn)}
+.match{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px 14px}
+.match .col{display:flex;flex-direction:column;gap:8px}
+.chip{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;text-align:left;font-size:.93rem}
+.chip.sel{border-color:var(--blue);background:var(--soft);font-weight:600}
+.chip.right{background:var(--ok-soft);border-color:var(--ok)}
+.chip.shake{border-color:var(--red);background:var(--red-soft)}
+.deck{background:var(--soft);border-radius:12px;padding:16px;font-size:1.05rem;font-weight:500;text-align:center}
+.buckets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.btn{background:var(--blue);color:var(--blue-ink);border:0;border-radius:10px;padding:10px 18px;font-weight:600}
+.btn.ghost{background:none;color:var(--blue);border:1.5px solid var(--blue)}
+.btn:disabled{opacity:.45;cursor:default}
+.done-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--ok-soft);border-radius:10px;padding:10px 14px}
+.story{background:var(--soft);border-radius:12px;padding:14px 16px}
+.story p{margin:0 0 6px}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.badge{border:1.5px dashed var(--line);border-radius:12px;padding:12px 8px;text-align:center;color:var(--muted);font-size:.85rem}
+.badge b{display:block;font-family:var(--display);font-size:1.3rem}
+.badge.got{border-style:solid;border-color:var(--ok);background:var(--ok-soft);color:var(--ink)}
+.badge.gold{border-color:var(--warn);background:var(--warn-soft)}
+.note{font-size:.8rem;color:var(--muted);font-style:italic;margin:0}
+.videowrap{position:relative;padding-bottom:56.25%;height:0;border-radius:10px;overflow:hidden;background:#000}
+.videowrap iframe,.videowrap video{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.refs{font-size:.85rem;color:var(--muted);padding-left:18px;margin:0;display:flex;flex-direction:column;gap:4px}
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:70ch}
+@media (max-width:820px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .rail button{flex:none;max-width:210px}
+  .match{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+<div class="wrap">
+  <a class="hublink" href="../index.html">&larr; All lessons</a>
+  <header class="top">
+    <div>
+      <div class="eyebrow">Digital Business &amp; E-Commerce &middot; BSc (Hons) Maritime Business &middot; Lecture 5</div>
+      <h1>AI and Machine Learning in Shipping</h1>
+    </div>
+    <div class="score" aria-live="polite">
+      <div><b id="pts">0</b><small>points of <span id="max">0</span></small></div>
+      <div><b id="bdg">0/9</b><small>badges</small></div>
+    </div>
+  </header>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <div class="grid">
+    <nav class="rail" id="rail" aria-label="Lesson questions"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+
+<script>
+//TITLE: Lecture 5 – AI and Machine Learning in Shipping: Interactive Lesson
+//EYEBROW: Digital Business &amp; E-Commerce &middot; BSc (Hons) Maritime Business &middot; Lecture 5
+//H1: AI and Machine Learning in Shipping
+const KEY='dbe-l5-progress';
+const U = [
+{ badge:'Foundations', q:'What is artificial intelligence?',
+  intro:'AI refers to computer systems that perform tasks that normally need human intelligence: perception, prediction, language and decision-making (Russell &amp; Norvig, 2021).',
+  acts:[
+   {t:'reveal', title:'Think first, then open', cards:[
+     ['What kind of AI runs in shipping today?','Narrow AI, built for specific tasks. All current maritime applications are narrow AI.'],
+     ['What does AI depend on?','Three inputs: data, computing power and algorithms.'],
+     ['Which tasks does it take over?','Perception, prediction, language and decision-making — tasks that normally need human intelligence.']]},
+   {t:'match', title:'Four terms, four meanings', hint:'Tap a term, then its meaning. Each term sits inside the previous one.', pairs:[
+     ['Artificial intelligence','The broad field of systems that perform tasks linked to human intelligence.'],
+     ['Machine learning','Algorithms that learn patterns from data instead of following fixed rules.'],
+     ['Deep learning','Machine learning with multi-layer neural networks. Strong with images, sound and text.'],
+     ['Generative AI','Models that create new text, images or code, such as large language models.']]},
+   {t:'mcq', q:'A vendor claims its bridge system has human-level intelligence across all tasks. What do you know from this lesson?', o:[
+     ['All current maritime applications are narrow AI, built for specific tasks',1,'A system can detect vessels or predict fuel use, but no current maritime application has general intelligence.'],
+     ['General AI is already standard on modern vessels',0,'No current maritime application is general AI. They all perform specific tasks.'],
+     ['Intelligence claims need no checking when the demo looks good',0,'Vendor claims should be checked against the definitions and against evidence from your own operations.']]}
+  ]},
+{ badge:'Learning', q:'How does machine learning learn?',
+  intro:'Machine learning algorithms learn patterns from data instead of following fixed rules. Models need large, representative and correctly labelled data sets (Munim et al., 2020).',
+  acts:[
+   {t:'classify', title:'Which type of learning is this?', hint:'Three types, six cases.', buckets:['Supervised','Unsupervised','Reinforcement'], items:[
+     ['Engine data labelled “normal” or “fault” trains a fault detector.',0,'The model trains on labelled examples. That is supervised learning.'],
+     ['A model groups similar voyages without any labels.',1,'The model finds structure in unlabelled data. That is unsupervised learning.'],
+     ['A model learns berthing manoeuvres by trial and reward in simulation.',2,'Learning by trial and reward is reinforcement learning. Researchers test it for berthing.'],
+     ['Labelled photos of vessels and buoys train an image classifier.',0,'Labelled examples again: supervised learning.'],
+     ['A model flags unusual patterns in unlabelled sensor streams.',1,'No labels are given. The model finds the structure itself.'],
+     ['Crane scheduling improves through rewards in a simulated terminal.',2,'Trial and reward in simulation: reinforcement learning, tested for crane scheduling.']]},
+   {t:'mcq', q:'Why are collisions and major engine failures difficult for machine learning?', o:[
+     ['Rare events provide few training examples',1,'Models learn from examples. Events that almost never happen leave almost nothing to learn from.'],
+     ['They are too expensive to record',0,'The data exists when such events happen. The problem is that they happen rarely.'],
+     ['They are irrelevant to maritime safety',0,'They are central to safety. The difficulty is the small number of examples.']]},
+   {t:'mcq', q:'Where does most of the time go in a typical AI project?', o:[
+     ['Data preparation',1,'Poor data produces poor models. Preparing large, representative and correctly labelled data sets often takes most of the project time.'],
+     ['Choosing the colour of the dashboard',0,'The effort sits in the data. Poor data produces poor models.'],
+     ['Writing the final report',0,'Reporting matters, but data preparation usually dominates the project schedule.']]}
+  ]},
+{ badge:'GenAI', q:'What can generative AI do in maritime business?',
+  intro:'Large language models can draft emails, summarise charter parties and extract data from documents. Their outputs can contain errors.',
+  acts:[
+   {t:'reveal', title:'Three questions about generative AI at work', cards:[
+     ['Which office tasks can it take on?','Drafting emails, summarising charter parties and extracting data from documents.'],
+     ['Who invested, and how much?','In April 2025, CMA CGM signed a five-year, EUR 100 million partnership with Mistral AI to develop custom AI tools.'],
+     ['What is the condition for using it?','Professional review. Outputs can contain errors, in particular in legal and commercial documents.']]},
+   {t:'mcq', q:'A language model summarises a charter party and the summary goes straight to the client, unchecked. What is the problem?', o:[
+     ['Outputs can contain errors, so professional review is required',1,'For legal and commercial documents, a wrong clause in a summary can cost real money. Review before release.'],
+     ['Language models cannot read legal documents at all',0,'They can summarise such documents. The risk is errors in the output, not inability to read.'],
+     ['Summaries are forbidden in chartering',0,'Summaries are normal practice. The requirement is professional review of the output.']]},
+   {t:'mcq', q:'With which company did CMA CGM sign its EUR 100 million partnership in April 2025?', o:[
+     ['Mistral AI',1,'A five-year partnership to develop custom AI tools. The Google partnership came earlier, in July 2024.'],
+     ['Google',0,'CMA CGM announced a partnership with Google in July 2024. The April 2025 deal was with Mistral AI.'],
+     ['Wärtsilä',0,'Wärtsilä works on predictive maintenance. The April 2025 partner was Mistral AI.']]}
+  ]},
+{ badge:'Value chain', q:'Where does AI work across the value chain?',
+  intro:'AI applications now cover the whole maritime value chain, from the engine room to the booking desk (Munim et al., 2020).',
+  acts:[
+   {t:'match', title:'Six applications, six jobs', hint:'Tap an application, then what it does.', pairs:[
+     ['Predictive maintenance','Sensor data reveals early signs of equipment failure.'],
+     ['Voyage optimisation','Models recommend speed, route and trim to cut fuel use.'],
+     ['Collision avoidance','Computer vision detects vessels and objects, including small craft that radar may miss.'],
+     ['Port and terminal planning','Berth allocation, quay crane scheduling and yard operations.'],
+     ['Demand forecasting','Predictions support network planning and equipment positioning.'],
+     ['Document processing','Models extract and summarise commercial and legal documents.']]},
+   {t:'video', title:'Video: Orca AI collision avoidance for ships', src:'Maritime Reporter TV (YouTube)', yt:'RlOncwClLbE', ask:'What does the system detect, and who makes the final navigation decision?'},
+   {t:'mcq', q:'A computer-vision system raises a collision alert. Who holds the watchkeeping duty?', o:[
+     ['The officer of the watch, under COLREGs and STCW',1,'Systems such as Orca AI support the bridge team. They do not replace the watchkeeping duties required by COLREGs and STCW.'],
+     ['The system vendor',0,'The vendor supplies a support tool. Watchkeeping duties stay on the bridge, under COLREGs and STCW.'],
+     ['The system itself, once it is installed',0,'The system alerts. The officer of the watch decides and remains responsible.']]}
+  ]},
+{ badge:'Operations', q:'How does AI support maintenance and voyages?',
+  intro:'Models analyse vibration, temperature, pressure and running hours to detect early signs of failure. Other models predict fuel consumption for different speeds, draughts, trims and weather (Durlik et al., 2024).',
+  acts:[
+   {t:'reveal', title:'From fixed intervals to prediction', cards:[
+     ['Which data do the models read?','Vibration, temperature, pressure and running hours reveal early signs of failure.'],
+     ['How does the schedule change?','Maintenance moves from fixed intervals to condition-based and predictive schedules.'],
+     ['An example in service','Wärtsilä Expert Insight, launched in 2019, uses AI and advanced diagnostics to detect equipment anomalies.']]},
+   {t:'video', title:'Video: Wärtsilä Expert Insight and predictive maintenance', src:'Wärtsilä Corporation (YouTube)', yt:'gBquJ95NVq0', ask:'How does remote monitoring change the role of the ship’s engineers?'},
+   {t:'mcq', q:'What does predictive maintenance replace?', o:[
+     ['Maintenance at fixed intervals, regardless of the equipment’s condition',1,'The schedule follows the measured condition and the predicted risk of failure instead of the calendar.'],
+     ['All human engineers on board',0,'Engineers stay. Their work shifts toward acting on predictions and remote diagnostics.'],
+     ['The need for sensors',0,'Sensors are the input. Without vibration, temperature and pressure data there is nothing to predict from.']]},
+   {t:'mcq', q:'Why does voyage optimisation matter beyond the fuel invoice?', o:[
+     ['Lower fuel use also improves CII ratings and reduces EU ETS costs',1,'Fuel, carbon rating and emission allowances move together. One optimisation serves all three.'],
+     ['It only affects the fuel invoice',0,'Lower fuel use also improves CII ratings and reduces EU ETS costs.'],
+     ['It removes the master’s authority over the route',0,'Recommendations support masters and operators. The decision stays on the bridge.']]}
+  ]},
+{ badge:'Ports &amp; trade', q:'What does AI change in ports and commerce?',
+  intro:'Berth allocation and quay crane scheduling are complex optimisation problems (Filom et al., 2022). On the commercial side, machine learning supports forecasting and chartering decisions (Barua et al., 2020).',
+  acts:[
+   {t:'classify', title:'Port operations or commercial management?', hint:'Six applications, two sides of the business.', buckets:['Port and terminal operations','Commercial and supply chain management'], items:[
+     ['Berth allocation and quay crane scheduling.',0,'Complex optimisation problems inside the terminal.'],
+     ['Predicting truck arrivals at the gate.',0,'Machine learning predicts truck arrivals, dwell times and equipment demand in the terminal.'],
+     ['Predicting container dwell times in the yard.',0,'Yard planning is terminal work.'],
+     ['Demand forecasting for network planning.',1,'Forecasts support network planning and equipment positioning.'],
+     ['Predicting where empty containers will be needed.',1,'Empty container repositioning is a commercial planning task.'],
+     ['Freight rate forecasting for chartering decisions.',1,'Rate forecasts support chartering and contract decisions.']]},
+   {t:'mcq', q:'What did CMA CGM and Google announce in July 2024?', o:[
+     ['An AI partnership for shipping and logistics operations',1,'Such partnerships give carriers access to AI capabilities that they could not build alone.'],
+     ['A merger of the two companies',0,'It was an AI partnership, not a merger.'],
+     ['A joint container terminal',0,'The partnership concerns AI for shipping and logistics operations.']]},
+   {t:'reveal', title:'The research behind the applications', cards:[
+     ['Ports','Filom et al. (2022) review a growing body of research on machine learning in port operations.'],
+     ['Freight','Barua et al. (2020) review machine learning in international freight transport.'],
+     ['For the seminar','Which capabilities does a carrier need in-house to use AI partnerships well?']]}
+  ]},
+{ badge:'Risks', q:'What can go wrong in safety-critical settings?',
+  intro:'AI errors at sea have real consequences. Risk management must address model limits, explainability and the human response to alerts (Durlik et al., 2024).',
+  acts:[
+   {t:'match', title:'Three operational risks', hint:'Tap a risk, then its description.', pairs:[
+     ['Errors','Models can fail in conditions outside their training data, such as unusual weather or traffic.'],
+     ['Explainability','Deep learning outputs are hard to interpret, which complicates accident investigation.'],
+     ['Automation bias','Crews may trust alerts too much, or ignore them after false alarms.']]},
+   {t:'classify', title:'Accountability, bias or privacy?', hint:'Six situations, three ethical and legal issues.', buckets:['Accountability','Bias','Privacy'], items:[
+     ['An AI recommendation contributes to an accident. Is the master, the owner or the vendor liable?',0,'Liability for AI-supported decisions is an open legal question.'],
+     ['A model trained mostly on North European traffic performs worse in other regions.',1,'Models trained on limited data may perform worse for some regions, vessel types or conditions.'],
+     ['Bridge cameras record the crew throughout the watch.',2,'Cameras and crew monitoring raise data protection questions.'],
+     ['The vendor contract does not say who answers for wrong alerts.',0,'Responsibility must be assigned before an incident, not after it.'],
+     ['Winter storms barely appear in the training data.',1,'Rare conditions are underrepresented, so performance drops exactly when the risk is highest.'],
+     ['Alert logs identify individual officers by name.',2,'Performance data about identifiable crew members needs a legal basis and safeguards.']]},
+   {t:'mcq', q:'After weeks of false alarms, a bridge team starts ignoring the collision alerts. What is happening?', o:[
+     ['The other face of automation bias: alerts lose credibility after false alarms',1,'Automation bias cuts both ways: too much trust in alerts, or none at all after false alarms. Both are dangerous.'],
+     ['Correct watchkeeping practice',0,'Ignoring every alert discards real warnings along with the false ones.'],
+     ['A hardware failure',0,'The hardware works. The human response to repeated false alarms is the problem.']]}
+  ]},
+{ badge:'Governance', q:'Who regulates AI, and where do humans fit?',
+  intro:'The EU AI Act (Regulation (EU) 2024/1689) follows a risk-based approach and applies in phases (European Union, 2024). Regulation and human oversight decide how far AI goes at sea.',
+  acts:[
+   {t:'reveal', title:'The EU AI Act in three dates', cards:[
+     ['1 August 2024','Regulation (EU) 2024/1689 entered into force. It follows a risk-based approach and applies in phases.'],
+     ['February 2025','Prohibited AI practices apply from this date.'],
+     ['August 2025','Obligations for general-purpose AI models apply. IMO work on autonomous ships also addresses automated decision-making at sea (Lecture 12).']]},
+   {t:'classify', title:'Who is stronger at what?', hint:'Eight strengths, two kinds of worker.', buckets:['AI systems','Human professionals'], items:[
+     ['Process large data volumes quickly.',0,'Machines scan streams of sensor data that no watch team could read.'],
+     ['Judge new and unclear situations.',1,'Humans handle the cases that no training data covered.'],
+     ['Detect subtle patterns in sensor data.',0,'Small drifts in vibration or temperature are machine territory.'],
+     ['Apply ethics, law and context.',1,'COLREGs, commercial context and ethics are human judgement.'],
+     ['Work continuously without fatigue.',0,'Software keeps watch at 04:00 exactly as at noon.'],
+     ['Carry responsibility and accountability.',1,'Responsibility cannot be delegated to software.'],
+     ['Optimise many variables at once.',0,'Speed, trim, weather and schedule in one calculation.'],
+     ['Communicate and negotiate with partners.',1,'Charterers, ports and crews negotiate with people.']]},
+   {t:'mcq', q:'A company builds AI on its digital twin. Which factors are internal?', o:[
+     ['Data quality, staff skills and integrated systems',1,'External factors are technology partners, connectivity and regulation. Lecture 9 applies both sets to maritime digital twins.'],
+     ['Technology partners, connectivity and regulation',0,'Those are the external factors. Internal factors are data quality, staff skills and integrated systems.'],
+     ['Only the weather',0,'Weather is an input to models, not a factor of the organisation. Internal factors are data quality, staff skills and integrated systems.']]}
+  ]},
+{ badge:'Decision', q:'What would you decide?',
+  intro:'A scenario that combines what came before: vendor claims, data, crew response and governance. Each choice leads to a different continuation.',
+  acts:[
+   {t:'branch', title:'Scenario: you manage fleet digitalisation at a container operator'}
+  ]}
+];
+
+const B = {
+ start:{txt:['Your company operates 20 container ships. The board wants fewer navigation incidents and a lower fuel bill. Three vendors offer AI systems.','How do you begin?'],
+  ch:[['Run a pilot on three ships, with defined KPIs and the crews involved','pilot',2],['Equip the whole fleet with the vendor that promises the most','buy',0],['Build everything with a new in-house AI team','build',1]]},
+ pilot:{fb:'A pilot tests the vendor’s claims on your own routes and data before any fleet-wide commitment.',
+  txt:['Six months later. The computer-vision system raises frequent false alerts in heavy rain, and the crews begin to ignore it.','What do you do?'],
+  ch:[['Report the conditions to the vendor, adjust the system, and train crews on its limits','end',2,'You treat false alarms as a system limit to manage. The alerts stay credible and the watchkeepers stay alert.'],['Order the crews to follow every alert without question','end',0,'Forced trust is automation bias by instruction. Officers must weigh alerts against their own watchkeeping.'],['Switch the system off in bad weather and log nothing','end',1,'The noise stops, but the vendor never learns about the failure conditions, so the system cannot improve.']]},
+ buy:{fb:'The marketing claims were never tested on your trades. The cost is committed and performance varies by route.',
+  txt:['Six months later. Officers report that the system misses small craft in some regions.','What now?'],
+  ch:[['Demand performance evidence by region and renegotiate with a measurable SLA','end',2,'Evidence and a service-level agreement turn promises into obligations that you can verify.'],['Dismiss the reports, since the brochure promised 99% detection','end',0,'Brochure figures come from the vendor’s test data, not from your routes. The officers’ reports are your real evidence.'],['Remove the system from the affected ships and say nothing','end',1,'You reduce local risk, keep paying fleet-wide, and the root cause stays unknown.']]},
+ build:{fb:'You keep control and skills in-house, but hiring is slow and your own data holds few examples of dangerous encounters.',
+  txt:['A year passes. Your team confirms the lesson: rare events provide few training examples.','What next?'],
+  ch:[['Join a data-sharing consortium and partner with a vendor, keeping governance in-house','end',2,'You buy scale where you lack it and keep what matters in-house: data, oversight and accountability.'],['Train only on synthetic data and deploy fleet-wide','end',1,'Synthetic data helps, but a model that never saw real traffic needs careful validation before it guards a bridge.'],['Wait until enough real incidents accumulate','end',0,'Waiting for collisions to build a collision-avoidance dataset is not a strategy.']]},
+ end:{txt:['One year later. Charterers’ questionnaires and the EU AI Act framework ask how your AI systems are governed.','How do you answer?'],
+  ch:[['Document the data, the performance limits and the human-oversight procedures, and assign accountability','fin',2,'Governance means written answers: what the system does, where it fails, who watches it and who is responsible.'],['Reply that the vendor is responsible for everything','fin',1,'Vendors carry contractual duties, but the operator remains accountable for safe operation.'],['Reply that it is only software and needs no governance','fin',0,'Safety-critical software without governance is exactly what regulators and charterers now check.']]}
+};
+const VERDICT=['You scaled AI the way the lesson recommends: tested claims, measurable KPIs, managed crew response and documented governance.','The systems run, but with gaps in evidence, trust or governance. Try again with other choices.','The fleet bought promises instead of performance, and nobody can show how the AI is governed. Try again.'];
+const SUMMARY=['<b>AI is a family of techniques.</b> Machine learning, deep learning and generative AI suit different maritime tasks.','<b>Applications span the value chain.</b> Maintenance, navigation, ports and commercial planning all use AI.','<b>Governance is essential.</b> Safety, accountability and data quality must be managed before AI is scaled up.','<b>Humans and AI are complementary.</b> Machines process and detect; people judge, decide and carry responsibility.'];
+const ASSESS=['Question 3 of the assessment brief asks about internal and external factors, including AI.','AI can be both: in-house data and skills (internal), and vendors, regulation and technology progress (external).','Evaluate the risks as well as the benefits, using academic sources.'];
+const SEMINAR=['Select one AI application from this lecture. Which data does it need, and who owns that data?','Should an AI system ever change a ship’s course without human approval? Justify your answer.','How can a shipping company check whether an AI vendor’s claims are reliable?'];
+const REFS = ['Barua, L., Zou, B. and Zhou, Y. (2020) Machine learning for international freight transportation management: A comprehensive review. Research in Transportation Business &amp; Management, 34, 100453. https://doi.org/10.1016/j.rtbm.2020.100453','Durlik, I., Miller, T., Kostecka, E. and Tuński, T. (2024) Artificial intelligence in maritime transportation: A comprehensive review of safety and risk management applications. Applied Sciences, 14(18), 8420. https://doi.org/10.3390/app14188420','European Union (2024) Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act). Official Journal of the European Union, L series.','Filom, S., Amiri, A.M. and Razavi, S. (2022) Applications of machine learning methods in port operations: A systematic literature review. Transportation Research Part E, 161, 102722. https://doi.org/10.1016/j.tre.2022.102722','Munim, Z.H., Dushenko, M., Jimenez, V.J., Shakil, M.H. and Imset, M. (2020) Big data and artificial intelligence in the maritime industry: a bibliometric review and future research directions. Maritime Policy &amp; Management, 47(5), 577–597. https://doi.org/10.1080/03088839.2020.1788731','Russell, S. and Norvig, P. (2021) Artificial Intelligence: A Modern Approach. 4th edn. Harlow: Pearson.'];
+
+</script>
+<script>
+/* ---------------- engine ---------------- */
+let S={done:{},cur:0};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null'); if(r&&r.done) S=r;}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=(s,r=document)=>r.querySelector(s);
+const el=(tag,cls,html)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;};
+const shuffle=a=>{a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a;};
+const maxOf=a=>a.t==='mcq'?1:a.t==='match'?a.pairs.length:a.t==='classify'?a.items.length:a.t==='branch'?6:0;
+const aid=(u,i)=>'u'+u+'a'+i;
+const TOTAL=U.reduce((s,u)=>s+u.acts.reduce((t,a)=>t+maxOf(a),0),0);
+function unitState(ui){let got=0,max=0,all=true; U[ui].acts.forEach((a,i)=>{const m=maxOf(a); if(!m)return; max+=m; const d=S.done[aid(ui,i)]; if(d==null)all=false; else got+=d;}); return {got,max,all};}
+function refreshScore(){
+  const pts=Object.values(S.done).reduce((s,v)=>s+v,0); let b=0,answered=0,scored=0;
+  U.forEach((u,ui)=>{const st=unitState(ui); if(st.all)b++; u.acts.forEach((a,i)=>{if(maxOf(a)){scored++; if(S.done[aid(ui,i)]!=null)answered++;}});
+    const btn=$('#rail').children[ui]; if(btn){btn.classList.toggle('done',st.all); $('.n',btn).textContent=st.all?'✓':ui+1;}});
+  $('#pts').textContent=pts; $('#max').textContent=TOTAL; $('#bdg').textContent=b+'/'+U.length; $('#prog').style.width=(100*answered/scored)+'%';
+}
+function finish(box,id,pts,max,rerender){
+  S.done[id]=pts; save(); refreshScore();
+  const row=el('div','done-row','<span><b>Completed:</b> '+pts+' of '+max+' points</span>');
+  const b=el('button','btn ghost','Retry'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); rerender();}; row.append(b); box.append(row);
+}
+function shell(a,tag){const box=el('section','act'); box.append(el('span','tag',tag)); if(a.title||a.q)box.append(el('h3',null,a.title||a.q)); if(a.hint)box.append(el('p','hint',a.hint)); return box;}
+function doneView(a,id,box,again){const m=maxOf(a); const row=el('div','done-row','<span><b>Completed:</b> '+S.done[id]+' of '+m+' points</span>'); const b=el('button','btn ghost','Retry'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); again();}; row.append(b); box.append(row);}
+
+function reveal(a){const box=shell(a,'Discover'); const g=el('div','cards');
+  a.cards.forEach(c=>{const b=el('button','flip','<strong>'+c[0]+'</strong><span>Tap for the answer</span>'); b.setAttribute('aria-expanded','false');
+    b.onclick=()=>{const o=b.classList.toggle('open'); b.setAttribute('aria-expanded',o); $('span',b).textContent=o?c[1]:'Tap for the answer';}; g.append(b);});
+  box.append(g); return box;}
+
+function mcq(a,id){const box=shell(a,'Question'); const body=el('div','opts'); box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.fb,.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const c=a.o.find(o=>o[1]); body.append(el('div','fb ok','<b>'+c[0]+'.</b> '+c[2])); doneView(a,id,box,draw); return;}
+    shuffle(a.o).forEach(o=>{const b=el('button','opt',o[0]); b.onclick=()=>{
+      [...body.children].forEach(x=>x.disabled=true); b.classList.add(o[1]?'right':'wrong');
+      box.append(el('div','fb '+(o[1]?'ok':'no'),(o[1]?'<b>Correct.</b> ':'<b>Not quite.</b> ')+o[2]));
+      if(!o[1]){const c=a.o.find(x=>x[1]); box.append(el('div','fb ok','<b>Correct answer:</b> '+c[0]+'. '+c[2]));}
+      finish(box,id,o[1]?1:0,1,draw);}; body.append(b);});};
+  draw(); return box;}
+
+function match(a,id){const box=shell(a,'Match'); const body=el('div','match'); const msg=el('div','fb info'); msg.hidden=true; box.append(body,msg);
+  const draw=()=>{body.innerHTML=''; msg.hidden=true; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const c=el('div','col'); c.style.gridColumn='1/-1'; a.pairs.forEach(p=>c.append(el('div','chip right','<b>'+p[0]+':</b> '+p[1]))); body.append(c); doneView(a,id,box,draw); return;}
+    let sel=null,left=a.pairs.length,pts=0; const missed=new Set();
+    const L=el('div','col'),R=el('div','col'); body.append(L,R);
+    a.pairs.forEach((p,i)=>{const b=el('button','chip',p[0]); b.onclick=()=>{[...L.children].forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); sel=i;}; L.append(b);});
+    shuffle(a.pairs.map((p,i)=>i)).forEach(i=>{const b=el('button','chip',a.pairs[i][1]); b.onclick=()=>{
+      if(sel==null){msg.hidden=false; msg.className='fb info'; msg.textContent='Pick a term from the left column first.'; return;}
+      if(sel===i){b.classList.add('right'); b.disabled=true; const l=L.children[i]; l.classList.remove('sel'); l.classList.add('right'); l.disabled=true;
+        if(!missed.has(i))pts++; left--; sel=null; msg.hidden=false; msg.className='fb ok'; msg.innerHTML='<b>Correct.</b> '+a.pairs[i][0]+': '+a.pairs[i][1];
+        if(!left)finish(box,id,pts,a.pairs.length,draw);
+      }else{missed.add(sel); b.classList.add('shake'); setTimeout(()=>b.classList.remove('shake'),500); msg.hidden=false; msg.className='fb no';
+        msg.innerHTML='<b>Not a match.</b> This description belongs to another term. Try again.';}}; R.append(b);});};
+  draw(); return box;}
+
+function classify(a,id){const box=shell(a,'Sort'); const body=el('div'); body.style.cssText='display:flex;flex-direction:column;gap:12px'; box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const ul=el('ul','plain'); a.items.forEach(it=>ul.append(el('li',null,'<b>'+a.buckets[it[1]]+':</b> '+it[0]))); body.append(ul); doneView(a,id,box,draw); return;}
+    const order=shuffle(a.items); let k=0,pts=0;
+    const cnt=el('p','hint'),deck=el('div','deck'),bk=el('div','buckets'),fb=el('div','fb'),next=el('button','btn','Next card'); fb.hidden=true; next.hidden=true; next.style.alignSelf='center';
+    body.append(cnt,deck,bk,fb,next);
+    const show=()=>{const it=order[k]; cnt.textContent='Card '+(k+1)+' of '+order.length; deck.textContent=it[0]; fb.hidden=true; next.hidden=true; bk.innerHTML='';
+      a.buckets.forEach((name,bi)=>{const b=el('button','btn ghost',name); b.onclick=()=>{const ok=bi===it[1]; if(ok)pts++; [...bk.children].forEach(x=>x.disabled=true);
+        fb.hidden=false; fb.className='fb '+(ok?'ok':'no'); fb.innerHTML=(ok?'<b>Correct.</b> ':'<b>No.</b> The right category is “'+a.buckets[it[1]]+'”. ')+it[2];
+        if(k<order.length-1){next.hidden=false; next.focus();} else finish(box,id,pts,order.length,draw);}; bk.append(b);});};
+    next.onclick=()=>{k++; show();}; show();};
+  draw(); return box;}
+
+function branch(a,id){const box=shell(a,'Decision scenario'); box.append(el('p','note','A hypothetical scenario. The company and the events are not real.')); const body=el('div'); body.style.cssText='display:flex;flex-direction:column;gap:12px'; box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){body.append(el('div','story','<p>You completed the scenario. Press “Retry” to see where the other choices lead.</p>')); doneView(a,id,box,draw); return;}
+    let pts=0,step=0;
+    const go=(key,prev)=>{body.innerHTML=''; if(prev)body.append(el('div','fb '+(prev.p===2?'ok':prev.p===1?'info':'no'),'<b>'+(prev.p===2?'Good choice.':prev.p===1?'Partial solution.':'Risky choice.')+'</b> '+prev.t));
+      if(key==='fin'){const v=VERDICT[pts>=5?0:pts>=3?1:2];
+        body.append(el('div','story','<p><b>Debrief</b></p><p>'+v+'</p>')); finish(box,id,pts,6,draw); return;}
+      const n=B[key]; step++; const st=el('div','story','<p class="hint" style="margin:0 0 6px">Decision '+step+' of 3</p>'+n.txt.map(t=>'<p>'+t+'</p>').join('')); body.append(st);
+      const o=el('div','opts'); n.ch.forEach(c=>{const b=el('button','opt',c[0]); b.onclick=()=>{pts+=c[2]; go(c[1],{p:c[2],t:c[3]||B[c[1]].fb});}; o.append(b);}); body.append(o);};
+    go('start');};
+  draw(); return box;}
+
+function video(a){const box=shell(a,'Video');
+  if(a.yt){const w=el('div','videowrap'); w.innerHTML='<iframe src="https://www.youtube.com/embed/'+a.yt+'" title="Video player" loading="lazy" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>'; box.append(w);}
+  else if(a.file){const w=el('div','videowrap'); w.innerHTML='<video controls preload="metadata" src="'+a.file+'"></video>'; box.append(w);}
+  box.append(el('p','hint','Source: '+a.src+'.'),el('div','story','<p><b>While watching:</b> '+a.ask+'</p>'));
+  if(a.yt){const l=el('a','btn ghost','Open on YouTube'); l.href='https://www.youtube.com/watch?v='+a.yt; l.target='_blank'; l.rel='noopener'; l.style.cssText='align-self:flex-start;text-decoration:none'; box.append(l);}
+  return box;}
+
+const R={reveal,mcq,match,classify,branch,video};
+
+function nav(i){const n=el('div','nav'); const p=el('button','btn ghost','← Previous'); p.disabled=i===0; p.onclick=()=>openUnit(i-1);
+  const x=el('button','btn',i<U.length-1?'Next question →':'Wrap-up →'); x.onclick=()=>openUnit(i+1); n.append(p,x); return n;}
+function openUnit(i){S.cur=i; save(); const m=$('#main'); m.innerHTML='';
+  [...$('#rail').children].forEach((b,k)=>b.setAttribute('aria-current',k===i));
+  const cur=$('#rail').children[i]; if(cur&&$('#rail').scrollWidth>$('#rail').clientWidth)$('#rail').scrollLeft=cur.offsetLeft-$('#rail').offsetLeft-16;
+  if(i>=U.length){finalPage(m); window.scrollTo(0,0); return;}
+  const u=U[i]; m.append(el('div','q-head','<div class="eyebrow">Question '+(i+1)+' of '+U.length+' · about 4 minutes</div><h2>'+u.q+'</h2><p>'+u.intro+'</p>'));
+  u.acts.forEach((a,k)=>m.append(R[a.t](a,aid(i,k)))); m.append(nav(i)); refreshScore(); window.scrollTo(0,0);}
+function finalPage(m){const pts=Object.values(S.done).reduce((s,v)=>s+v,0);
+  m.append(el('div','q-head','<div class="eyebrow">Wrap-up</div><h2>What do we keep from this lecture?</h2><p>You collected '+pts+' of '+TOTAL+' points. A badge is earned when every activity of a question is answered. It turns gold at 80% or more.</p>'));
+  const b=el('section','act'); b.append(el('h3',null,'Badges')); const g=el('div','badges');
+  U.forEach((u,i)=>{const s=unitState(i); g.append(el('div','badge'+(s.all?' got':'')+(s.all&&s.got/s.max>=.8?' gold':''),'<b>'+(s.all?(s.got/s.max>=.8?'★':'✓'):'·')+'</b>'+u.badge+'<br>'+s.got+'/'+s.max));}); b.append(g); m.append(b);
+  const s=el('section','act'); s.append(el('h3',null,'Summary'),el('ul','plain',SUMMARY.map(x=>'<li>'+x+'</li>').join(''))); m.append(s);
+  const t=el('section','act'); t.append(el('h3',null,'Link to the assessment'),el('ul','plain',ASSESS.map(x=>'<li>'+x+'</li>').join(''))); m.append(t);
+  const w=el('section','act'); w.append(el('h3',null,'Seminar preparation'),el('ul','plain',SEMINAR.map(x=>'<li>'+x+'</li>').join(''))); m.append(w);
+  const r=el('section','act'); r.append(el('h3',null,'References'),el('ol','refs',REFS.map(x=>'<li>'+x+'</li>').join(''))); m.append(r);
+  const n=el('div','nav'); const p=el('button','btn ghost','← Back to the questions'); p.onclick=()=>openUnit(U.length-1);
+  const z=el('button','btn ghost','Reset progress'); let armed=false; z.onclick=()=>{if(!armed){armed=true; z.textContent='Press again to confirm'; return;} S={done:{},cur:0}; save(); openUnit(0);}; n.append(p,z); m.append(n); refreshScore();}
+
+U.forEach((u,i)=>{const b=el('button',null,'<span class="n">'+(i+1)+'</span><span>'+u.q+'</span>'); b.onclick=()=>openUnit(i); $('#rail').append(b);});
+{const b=el('button',null,'<span class="n">★</span><span>Wrap-up and badges</span>'); b.onclick=()=>openUnit(U.length); $('#rail').append(b);}
+openUnit(Math.min(S.cur||0,U.length));
+</script>
+</body></html>

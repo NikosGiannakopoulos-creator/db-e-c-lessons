@@ -1,0 +1,396 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lecture 3 – Maritime Information Systems and Data Integration: Interactive Lesson</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap">
+<style>
+/* Layout: a rail of nine questions on the left, one question open at a time on the right, score always in view. */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --soft:#e8eef7; --line:#d3dbe8;
+  --ink:#14213d; --muted:#55627a;
+  --blue:#0b5cab; --blue-ink:#ffffff; --red:#c5162e; --red-soft:#fbe6e9;
+  --ok:#17794c; --ok-soft:#dff3e8; --warn:#9a5b00; --warn-soft:#fbeed5;
+  --display:"Manrope","Commissioner","Segoe UI",Arial,sans-serif;
+  --body:"Commissioner","Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1524; --surface:#172136; --soft:#1f2c47; --line:#30405f;
+  --ink:#e9eef8; --muted:#a3b0c8;
+  --blue:#5aa2f0; --blue-ink:#07192e; --red:#ff7084; --red-soft:#40161f;
+  --ok:#55cf96; --ok-soft:#12382a; --warn:#f0b454; --warn-soft:#3b2c0f; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hublink{display:inline-block;margin-bottom:10px;font-size:.85rem;font-weight:600;color:var(--blue);text-decoration:none}
+.hublink:hover{text-decoration:underline}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;border-bottom:3px solid var(--red);padding-bottom:14px}
+.eyebrow{font-size:.8rem;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.top h1{font-size:clamp(1.5rem,3.4vw,2.2rem)}
+.score{display:flex;gap:18px;align-items:center;font-variant-numeric:tabular-nums}
+.score b{font-family:var(--display);font-size:1.5rem}
+.score small{display:block;color:var(--muted);font-size:.78rem}
+.bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .3s}
+.grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;margin-top:22px}
+.rail{display:flex;flex-direction:column;gap:6px;align-self:start;position:sticky;top:12px}
+.rail button{display:flex;gap:10px;align-items:flex-start;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:9px 10px;font-size:.92rem;line-height:1.3;color:var(--muted)}
+.rail button .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--ink);font-weight:700;font-size:.8rem}
+.rail button[aria-current="true"]{background:var(--surface);border-color:var(--line);color:var(--ink);font-weight:600}
+.rail button[aria-current="true"] .n{background:var(--blue);color:var(--blue-ink)}
+.rail button.done .n{background:var(--ok);color:var(--surface)}
+main{min-width:0;display:flex;flex-direction:column;gap:20px}
+.q-head{display:flex;flex-direction:column;gap:8px}
+.q-head h2{font-size:clamp(1.45rem,3vw,2rem);color:var(--blue)}
+.q-head p{margin:0;max-width:68ch;color:var(--muted)}
+.act{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.act h3{font-size:1.05rem}
+.act .hint{color:var(--muted);font-size:.9rem;margin:0}
+.tag{align-self:flex-start;font-size:.78rem;letter-spacing:.04em;font-weight:700;color:var(--blue)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.flip{background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:8px;min-height:96px}
+.flip strong{font-family:var(--display);font-size:.98rem}
+.flip span{color:var(--muted);font-size:.85rem}
+.flip.open{background:var(--surface);border-style:solid;border-color:var(--blue)}
+.flip.open span{color:var(--ink);font-size:.95rem}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--red-soft);border-color:var(--red)}
+.opt:disabled{cursor:default}
+.fb{border-radius:10px;padding:10px 14px;font-size:.95rem}
+.fb.ok{background:var(--ok-soft);color:var(--ink);border-left:4px solid var(--ok)}
+.fb.no{background:var(--red-soft);color:var(--ink);border-left:4px solid var(--red)}
+.fb.info{background:var(--warn-soft);border-left:4px solid var(--warn)}
+.match{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px 14px}
+.match .col{display:flex;flex-direction:column;gap:8px}
+.chip{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;text-align:left;font-size:.93rem}
+.chip.sel{border-color:var(--blue);background:var(--soft);font-weight:600}
+.chip.right{background:var(--ok-soft);border-color:var(--ok)}
+.chip.shake{border-color:var(--red);background:var(--red-soft)}
+.deck{background:var(--soft);border-radius:12px;padding:16px;font-size:1.05rem;font-weight:500;text-align:center}
+.buckets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.btn{background:var(--blue);color:var(--blue-ink);border:0;border-radius:10px;padding:10px 18px;font-weight:600}
+.btn.ghost{background:none;color:var(--blue);border:1.5px solid var(--blue)}
+.btn:disabled{opacity:.45;cursor:default}
+.done-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--ok-soft);border-radius:10px;padding:10px 14px}
+.story{background:var(--soft);border-radius:12px;padding:14px 16px}
+.story p{margin:0 0 6px}
+.nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.badge{border:1.5px dashed var(--line);border-radius:12px;padding:12px 8px;text-align:center;color:var(--muted);font-size:.85rem}
+.badge b{display:block;font-family:var(--display);font-size:1.3rem}
+.badge.got{border-style:solid;border-color:var(--ok);background:var(--ok-soft);color:var(--ink)}
+.badge.gold{border-color:var(--warn);background:var(--warn-soft)}
+.note{font-size:.8rem;color:var(--muted);font-style:italic;margin:0}
+.videowrap{position:relative;padding-bottom:56.25%;height:0;border-radius:10px;overflow:hidden;background:#000}
+.videowrap iframe,.videowrap video{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+.refs{font-size:.85rem;color:var(--muted);padding-left:18px;margin:0;display:flex;flex-direction:column;gap:4px}
+ul.plain{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:70ch}
+@media (max-width:820px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .rail button{flex:none;max-width:210px}
+  .match{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+<div class="wrap">
+  <a class="hublink" href="../index.html">&larr; All lessons</a>
+  <header class="top">
+    <div>
+      <div class="eyebrow">Digital Business &amp; E-Commerce &middot; BSc (Hons) Maritime Business &middot; Lecture 3</div>
+      <h1>Maritime Information Systems and Data Integration</h1>
+    </div>
+    <div class="score" aria-live="polite">
+      <div><b id="pts">0</b><small>points of <span id="max">0</span></small></div>
+      <div><b id="bdg">0/9</b><small>badges</small></div>
+    </div>
+  </header>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <div class="grid">
+    <nav class="rail" id="rail" aria-label="Lesson questions"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+
+<script>
+//TITLE: Lecture 3 – Maritime Information Systems and Data Integration: Interactive Lesson
+//EYEBROW: Digital Business &amp; E-Commerce &middot; BSc (Hons) Maritime Business &middot; Lecture 3
+//H1: Maritime Information Systems and Data Integration
+const KEY='dbe-l3-progress';
+const U = [
+{ badge:'Systems', q:'What is an information system?',
+  intro:'An information system collects, processes, stores and distributes information to support decisions and control (Laudon and Laudon, 2020). In shipping, it connects the vessel, the shore office and external partners.',
+  acts:[
+   {t:'reveal', title:'Think first, then open', cards:[
+     ['What does an information system do?','It collects, processes, stores and distributes information to support decisions and control (Laudon and Laudon, 2020).'],
+     ['What are its components?','Hardware, software, data, networks, people and procedures.'],
+     ['What does it connect in shipping?','The vessel, the shore office and external partners.']]},
+   {t:'match', title:'Four types of information systems', hint:'Tap a type, then its shipping example.', pairs:[
+     ['Transaction processing','Records daily transactions: voyage events, cargo bookings, invoices and payments.'],
+     ['Management information','Summarises data into reports, such as monthly fuel and cost reports per vessel.'],
+     ['Decision support','Models options, such as voyage estimates and speed or route scenarios.'],
+     ['Executive dashboards','Give senior managers an overview of fleet, commercial and financial performance.']]},
+   {t:'mcq', q:'A chartering manager runs three speed scenarios for the next voyage. Which system type is in use?', o:[
+     ['Decision support: it models options such as voyage estimates and speed or route scenarios',1,'Transaction systems record, management information summarises, decision support models options, dashboards give the overview.'],
+     ['Transaction processing',0,'Transaction processing records events and bookings. Modelling options is decision support.'],
+     ['An executive dashboard',0,'Dashboards summarise performance for senior managers. Scenario modelling is decision support.']]}
+  ]},
+{ badge:'Ship &amp; office', q:'Which systems run a shipping company?',
+  intro:'Shipping companies combine ERP with specialised systems for fleet management, planned maintenance and voyage management.',
+  acts:[
+   {t:'match', title:'Four company systems', hint:'Tap a system, then what it does.', pairs:[
+     ['ERP','Integrates finance, procurement, human resources and operations in one database.'],
+     ['Fleet management system','Supports the technical and operational management of vessels: maintenance, spares, ISM, crewing, procurement, documents.'],
+     ['Planned maintenance system','Schedules inspections and overhauls by running hours or calendar intervals.'],
+     ['Voyage management system','Tracks voyage events, laytime, demurrage and bunker consumption.']]},
+   {t:'mcq', q:'What is the main benefit of ERP, and its main risk?', o:[
+     ['Benefit: one consistent version of the data. Risk: high cost and long implementation projects',1,'Shipping companies use ERP for accounting, crew payroll, purchasing and asset management.'],
+     ['Benefit: it is free. Risk: none',0,'ERP brings one consistent version of the data, at the price of high cost and long implementation.'],
+     ['Benefit: it replaces the crew. Risk: seasickness',0,'ERP integrates finance, procurement, HR and operations. It does not replace the crew.']]},
+   {t:'mcq', q:'Why do class societies and inspectors care about maintenance records?', o:[
+     ['Class and the ISM Code require documented maintenance and safety records; digital records simplify audits, vetting and port state control',1,'Fleet management data moves between ship and shore over satellite links, often by scheduled replication.'],
+     ['They only care about the paint condition',0,'Documented maintenance and safety records are a class and ISM requirement.'],
+     ['Records are optional for well-run ships',0,'The requirement applies to every ship under the ISM Code.']]},
+   {t:'mcq', q:'What does a voyage estimation tool calculate?', o:[
+     ['Expected revenue, costs and time charter equivalent (TCE)',1,'Voyage systems link commercial decisions with operational data from the vessel.'],
+     ['Only the distance between two ports',0,'Distance is one input. The tool estimates revenue, costs and TCE.'],
+     ['The crew’s overtime',0,'Crew payroll sits in ERP. Voyage estimation covers revenue, costs and TCE.']]}
+  ]},
+{ badge:'Terminals', q:'What runs a container terminal?',
+  intro:'A terminal operating system (TOS) plans and controls the movement of containers and equipment in a terminal. Navis N4 is a widely used example.',
+  acts:[
+   {t:'reveal', title:'Inside the TOS', cards:[
+     ['What is a TOS?','The system that plans and controls the movement of containers and equipment in a terminal.'],
+     ['Which functions does it cover?','Berth planning, stowage planning, yard planning, gate operations and equipment dispatch.'],
+     ['A widely used example','Navis N4, used in container terminals around the world.']]},
+   {t:'mcq', q:'A vessel arrives and the terminal must decide where she berths, how she is worked and where each box goes. Which system decides?', o:[
+     ['The terminal operating system (TOS)',1,'Berth planning, stowage planning, yard planning, gate operations and equipment dispatch are TOS functions.'],
+     ['The ship’s ERP',0,'ERP handles company administration. Terminal moves are planned by the TOS.'],
+     ['The customs office',0,'Customs clears cargo. The TOS plans and controls the physical moves.']]}
+  ]},
+{ badge:'Port community', q:'What is a Port Community System?',
+  intro:'A PCS is a neutral electronic platform that connects the private and public actors of a port community. Carlan et al. (2016) show that its costs and benefits differ between stakeholder groups.',
+  acts:[
+   {t:'reveal', title:'The PCS in three questions', cards:[
+     ['Who uses it?','Shipping lines, agents, forwarders, hauliers, terminals, customs and the port authority.'],
+     ['Which are real examples?','Portbase in the Netherlands, DAKOSY in Hamburg and CNS Compass in Southampton and other UK ports.'],
+     ['What is the benefit?','Data is entered once and reused by many parties. Less paper, fewer errors and faster cargo release.']]},
+   {t:'video', title:'Video: Port Community System', src:'King Abdullah Port (YouTube)', yt:'GFMkRAOSnpk', ask:'Follow one container through the process. Where does the PCS remove a manual step?'},
+   {t:'mcq', q:'Why must a Port Community System be neutral?', o:[
+     ['Competing companies will only connect to a platform that favours none of them',1,'A PCS connects shipping lines, agents, forwarders, hauliers, terminals, customs and the port authority — including direct competitors.'],
+     ['Because the law forbids profits',0,'The issue is trust between competitors, not profit as such.'],
+     ['Neutrality is optional marketing language',0,'Without neutrality, competing users have no reason to share their data through it.']]},
+   {t:'mcq', q:'What did Carlan et al. (2016) show about PCS costs and benefits?', o:[
+     ['They differ between stakeholder groups',1,'Their cost–benefit framework shows that one party may invest while another collects most of the benefit — a core adoption problem.'],
+     ['Every party gains exactly the same',0,'The framework shows the opposite: costs and benefits differ between stakeholder groups.'],
+     ['A PCS never pays off',0,'The point is distribution of costs and benefits, not absence of value.']]}
+  ]},
+{ badge:'Single window', q:'Why should a ship submit its data only once?',
+  intro:'A single window lets a ship submit arrival, stay and departure information once, through one portal. Amendments to the IMO FAL Convention make single windows mandatory from 1 January 2024.',
+  acts:[
+   {t:'reveal', title:'The Maritime Single Window', cards:[
+     ['What it is','One portal where a ship submits arrival, stay and departure information once.'],
+     ['What made it mandatory','Amendments to the IMO FAL Convention require public authorities to establish and use single window systems from 1 January 2024.'],
+     ['What data goes through it','Crew and passenger lists, cargo declarations, dangerous goods, security and waste information.']]},
+   {t:'video', title:'Video: Maritime Single Window — digitalization for more efficient shipping', src:'IMO (YouTube)', yt:'p44_1-sYryY', ask:'Which parties exchange data through a Maritime Single Window, and what data do they share?'},
+   {t:'mcq', q:'Ships often sail at full speed and then wait at anchor. Why?', o:[
+     ['Berth availability is not shared early',1,'Sharing estimated and requested arrival times allows Just-in-Time arrival. The IMO Just-in-Time Arrival Guide (2020) sets out the data exchange needed between ship, port and terminal.'],
+     ['Masters enjoy anchoring',0,'The cause is missing information: berth availability is not shared early enough.'],
+     ['Anchoring is free of cost',0,'Waiting burns fuel and time. The missing piece is early data about berth availability.']]}
+  ]},
+{ badge:'IT &amp; OT', q:'What separates IT from OT?',
+  intro:'Information technology manages business data. Operational technology controls physical equipment. Integrating them powers analytics and twins — and increases cyber exposure.',
+  acts:[
+   {t:'classify', title:'IT or OT?', hint:'Eight characteristics, two worlds.', buckets:['Information Technology (IT)','Operational Technology (OT)'], items:[
+     ['Business data and documents.',0,'IT manages business data and documents.'],
+     ['ERP, email and office software.',0,'Classic IT applications.'],
+     ['Confidentiality is the priority.',0,'IT protects business information first.'],
+     ['Frequent software updates.',0,'IT systems are patched often.'],
+     ['Control of physical equipment.',1,'OT controls machinery and processes.'],
+     ['Engines, navigation and cranes.',1,'Typical OT domains on ships and in ports.'],
+     ['Safety and availability are the priorities.',1,'OT must keep running safely above all.'],
+     ['Long life cycles and few updates.',1,'OT equipment serves for decades with rare updates.']]},
+   {t:'mcq', q:'What does IT/OT integration give, and what does it cost?', o:[
+     ['It gives business systems real-time operational data, and it increases cyber exposure',1,'Integration supports analytics, remote monitoring and digital twins — but OT systems were not designed for open networks.'],
+     ['It gives nothing and costs nothing',0,'It feeds analytics and twins with real-time data, at the price of a larger attack surface.'],
+     ['It removes all cyber risk',0,'The opposite: each new connection increases cyber exposure.']]}
+  ]},
+{ badge:'EDI &amp; standards', q:'How do systems talk to each other?',
+  intro:'Standards allow different companies’ systems to exchange data without manual rework. In container shipping, UN/EDIFACT messages carry the classic flows; DCSA and the IMO Compendium define modern reference standards.',
+  acts:[
+   {t:'match', title:'Five EDI messages of container shipping', hint:'Tap a message, then what it carries.', pairs:[
+     ['IFTMIN','Shipping instruction from shipper or forwarder to carrier.'],
+     ['COPRAR','Carrier tells the terminal which containers to load or discharge.'],
+     ['CODECO','Terminal reports containers in or out at the gate.'],
+     ['COARRI','Terminal reports containers loaded or discharged.'],
+     ['BAPLIE','Bay plan with the position of each container on board.']]},
+   {t:'mcq', q:'Who publishes open standards for track and trace, electronic bills of lading and Just-in-Time port calls?', o:[
+     ['The Digital Container Shipping Association (DCSA)',1,'The IMO Compendium on Facilitation and Electronic Business adds a reference data model for ship clearance data.'],
+     ['Each carrier separately, in secret',0,'DCSA publishes open standards exactly so carriers do not maintain private formats.'],
+     ['No one: standards are forbidden',0,'DCSA publishes them openly; the IMO Compendium covers ship clearance data.']]}
+  ]},
+{ badge:'Integration', q:'What still blocks the data flow?',
+  intro:'APIs allow systems to request and share data in real time and are replacing batch EDI in many new services. Cloud computing cuts upfront IT investment. Yet interoperability challenges remain.',
+  acts:[
+   {t:'reveal', title:'APIs and cloud', cards:[
+     ['APIs','Application programming interfaces let systems request and share data in real time. They are replacing batch EDI files in many new services.'],
+     ['Cloud computing','Scalable storage and software as a service, which reduces upfront IT investment.'],
+     ['Why it matters','Real-time interfaces and cloud platforms are the technical base of modern data sharing.']]},
+   {t:'classify', title:'Interoperability: challenge or enabler?', hint:'Six cards from the integration battlefield.', buckets:['Challenge','Enabler'], items:[
+     ['Legacy systems use proprietary data formats.',0,'Old formats resist exchange without manual rework.'],
+     ['Parties define “arrival” differently: pilot station, anchorage or berth.',0,'Different definitions of the same event break automated exchange.'],
+     ['Commercial data is sensitive, so parties limit what they share.',0,'Willingness to share is as hard as the technology.'],
+     ['Many standards are voluntary, so adoption is uneven.',0,'Voluntary standards spread slowly and unevenly.'],
+     ['Open standards published by DCSA and the IMO Compendium.',1,'Common definitions and models enable exchange.'],
+     ['APIs that share data in real time.',1,'Real-time interfaces replace manual rework and batch files.']]},
+   {t:'mcq', q:'Which is harder to solve: technical interoperability or the willingness to share data?', o:[
+     ['Both matter, but willingness is often harder: technology exists, trust must be built',1,'This is the seminar question. Defend your answer with the PCS and standards evidence from this lecture.'],
+     ['Technical interoperability: trust is automatic',0,'Trust between competitors is never automatic. Commercial sensitivity limits sharing.'],
+     ['Neither is a real problem',0,'Both appear in every integration project in this lecture.']]}
+  ]},
+{ badge:'Decision', q:'What would you decide?',
+  intro:'A scenario that combines what came before: systems, port platforms, standards and integration. Each choice leads to a different continuation.',
+  acts:[
+   {t:'branch', title:'Scenario: you manage IT at a ship agency in a busy port'}
+  ]}
+];
+
+const B = {
+ start:{txt:['Your agency handles 600 port calls a year with email, spreadsheets and re-typed forms. The port authority announces its single window and invites agents to connect to the Port Community System.','How do you respond?'],
+  ch:[['Join the PCS early and map your data flows to it','join',2],['Wait for others to test the platform first','wait',1],['Refuse: re-typing has always worked','refuse',0]]},
+ join:{fb:'Early connection means your data is entered once and reused by terminals, customs and the authority.',
+  txt:['Connecting exposes a problem: your spreadsheet fields do not match the PCS definitions — your “arrival” is the berth time, theirs is the pilot station.','What do you do?'],
+  ch:[['Adopt the standard definitions and align your records with them','end',2,'Common data definitions are the condition for automated exchange. Fighting the standard isolates you.'],['Keep your own definitions and convert by hand each time','end',1,'Manual conversion reintroduces the rework the PCS was meant to remove.'],['Enter approximate times so the fields are filled','end',0,'Wrong data spreads to every party that reuses it. Accuracy is the point of entering data once.']]},
+ wait:{fb:'Waiting feels safe, but each month of re-typing costs hours and errors, and clients notice slower cargo release.',
+  txt:['A competitor agency connected early and now clears vessels measurably faster. A key principal asks why you are slower.','What now?'],
+  ch:[['Connect now and assign one person to own data quality during the transition','end',2,'Late is better than never — with an owner for data quality the catch-up is fast.'],['Promise the principal you will connect “next year”','end',1,'Deferral keeps the gap open and tests the principal’s patience.'],['Tell the principal speed does not matter in port calls','end',0,'Faster cargo release is exactly what principals measure.']]},
+ refuse:{fb:'The single window is mandatory for public authorities from 1 January 2024 — paper routes are closing.',
+  txt:['The authority announces that declarations outside the single window will no longer be accepted.','What next?'],
+  ch:[['Connect, train staff and treat the deadline as the start of a wider systems upgrade','end',2,'Regulation can be the trigger that funds the integration you postponed.'],['Hire a courier to deliver paper anyway','end',0,'The authority no longer accepts it. Paper is not an option.'],['Connect at the last minute with no training','end',1,'You comply, but untrained staff and unmapped data produce errors from day one.']]},
+ end:{txt:['A principal now asks for real-time status updates by API instead of your daily email summary.','How do you deliver?'],
+  ch:[['Expose a status API fed by your PCS-aligned data','fin',2,'APIs share data in real time, and your standardised records make them trustworthy.'],['Send the same email summaries, but hourly','fin',1,'More frequent batches are still batches. The principal asked for real-time access.'],['Decline: email summaries are tradition','fin',0,'Shippers expect real-time visibility. Tradition does not answer an API request.']]}
+};
+const VERDICT=['You connected the agency the way the lecture teaches: standards first, data quality owned, real-time interfaces on top.','You got there, but late moves or manual workarounds cost speed and trust. Try again with other choices.','The agency fought the data flow instead of joining it, and clients noticed. Try again.'];
+const SUMMARY=['<b>Shipping relies on specialised systems.</b> ERP, fleet management and voyage systems support ship and shore operations.','<b>Ports are information hubs.</b> TOS, PCS and single windows coordinate a large community of actors.','<b>Integration depends on standards.</b> Common data definitions, APIs and trust decide how well information flows.'];
+const ASSESS=['A DTO draws its data from the information systems covered in this lecture.','Ask which systems a shipping DTO would connect, and how well they share data.','Integration and standards are internal and external factors that affect the reliability of a DTO.'];
+const SEMINAR=['Draw the information flow for one import container at Southampton. Which systems hold the data at each step?','Why does a port community system need to be neutral?','Which is harder to solve: technical interoperability or the willingness to share data? Justify your answer.'];
+const REFS = ['Carlan, V., Sys, C. and Vanelslander, T. (2016) How port community systems can contribute to port competitiveness: Developing a cost–benefit framework. Research in Transportation Business &amp; Management, 19, 51–64. https://doi.org/10.1016/j.rtbm.2016.03.009','Fruth, M. and Teuteberg, F. (2017) Digitization in maritime logistics: What is there and what is missing? Cogent Business &amp; Management, 4(1), 1411066. https://doi.org/10.1080/23311975.2017.1411066','Heilig, L. and Voß, S. (2017) Information systems in seaports: a categorization and overview. Information Technology and Management, 18(3), 179–201. https://doi.org/10.1007/s10799-016-0269-1','Heilig, L., Lalla-Ruiz, E. and Voß, S. (2017) Digital transformation in maritime ports: analysis and a game theoretic framework. NETNOMICS: Economic Research and Electronic Networking, 18(2–3), 227–254. https://doi.org/10.1007/s11066-017-9122-x','IMO (2020) Just In Time Arrival Guide: Barriers and Potential Solutions. London: International Maritime Organization.','Laudon, K.C. and Laudon, J.P. (2020) Management Information Systems: Managing the Digital Firm. 16th edn. Harlow: Pearson.'];
+
+</script>
+<script>
+/* ---------------- engine ---------------- */
+let S={done:{},cur:0};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null'); if(r&&r.done) S=r;}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=(s,r=document)=>r.querySelector(s);
+const el=(tag,cls,html)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;};
+const shuffle=a=>{a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a;};
+const maxOf=a=>a.t==='mcq'?1:a.t==='match'?a.pairs.length:a.t==='classify'?a.items.length:a.t==='branch'?6:0;
+const aid=(u,i)=>'u'+u+'a'+i;
+const TOTAL=U.reduce((s,u)=>s+u.acts.reduce((t,a)=>t+maxOf(a),0),0);
+function unitState(ui){let got=0,max=0,all=true; U[ui].acts.forEach((a,i)=>{const m=maxOf(a); if(!m)return; max+=m; const d=S.done[aid(ui,i)]; if(d==null)all=false; else got+=d;}); return {got,max,all};}
+function refreshScore(){
+  const pts=Object.values(S.done).reduce((s,v)=>s+v,0); let b=0,answered=0,scored=0;
+  U.forEach((u,ui)=>{const st=unitState(ui); if(st.all)b++; u.acts.forEach((a,i)=>{if(maxOf(a)){scored++; if(S.done[aid(ui,i)]!=null)answered++;}});
+    const btn=$('#rail').children[ui]; if(btn){btn.classList.toggle('done',st.all); $('.n',btn).textContent=st.all?'✓':ui+1;}});
+  $('#pts').textContent=pts; $('#max').textContent=TOTAL; $('#bdg').textContent=b+'/'+U.length; $('#prog').style.width=(100*answered/scored)+'%';
+}
+function finish(box,id,pts,max,rerender){
+  S.done[id]=pts; save(); refreshScore();
+  const row=el('div','done-row','<span><b>Completed:</b> '+pts+' of '+max+' points</span>');
+  const b=el('button','btn ghost','Retry'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); rerender();}; row.append(b); box.append(row);
+}
+function shell(a,tag){const box=el('section','act'); box.append(el('span','tag',tag)); if(a.title||a.q)box.append(el('h3',null,a.title||a.q)); if(a.hint)box.append(el('p','hint',a.hint)); return box;}
+function doneView(a,id,box,again){const m=maxOf(a); const row=el('div','done-row','<span><b>Completed:</b> '+S.done[id]+' of '+m+' points</span>'); const b=el('button','btn ghost','Retry'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); again();}; row.append(b); box.append(row);}
+
+function reveal(a){const box=shell(a,'Discover'); const g=el('div','cards');
+  a.cards.forEach(c=>{const b=el('button','flip','<strong>'+c[0]+'</strong><span>Tap for the answer</span>'); b.setAttribute('aria-expanded','false');
+    b.onclick=()=>{const o=b.classList.toggle('open'); b.setAttribute('aria-expanded',o); $('span',b).textContent=o?c[1]:'Tap for the answer';}; g.append(b);});
+  box.append(g); return box;}
+
+function mcq(a,id){const box=shell(a,'Question'); const body=el('div','opts'); box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.fb,.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const c=a.o.find(o=>o[1]); body.append(el('div','fb ok','<b>'+c[0]+'.</b> '+c[2])); doneView(a,id,box,draw); return;}
+    shuffle(a.o).forEach(o=>{const b=el('button','opt',o[0]); b.onclick=()=>{
+      [...body.children].forEach(x=>x.disabled=true); b.classList.add(o[1]?'right':'wrong');
+      box.append(el('div','fb '+(o[1]?'ok':'no'),(o[1]?'<b>Correct.</b> ':'<b>Not quite.</b> ')+o[2]));
+      if(!o[1]){const c=a.o.find(x=>x[1]); box.append(el('div','fb ok','<b>Correct answer:</b> '+c[0]+'. '+c[2]));}
+      finish(box,id,o[1]?1:0,1,draw);}; body.append(b);});};
+  draw(); return box;}
+
+function match(a,id){const box=shell(a,'Match'); const body=el('div','match'); const msg=el('div','fb info'); msg.hidden=true; box.append(body,msg);
+  const draw=()=>{body.innerHTML=''; msg.hidden=true; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const c=el('div','col'); c.style.gridColumn='1/-1'; a.pairs.forEach(p=>c.append(el('div','chip right','<b>'+p[0]+':</b> '+p[1]))); body.append(c); doneView(a,id,box,draw); return;}
+    let sel=null,left=a.pairs.length,pts=0; const missed=new Set();
+    const L=el('div','col'),R=el('div','col'); body.append(L,R);
+    a.pairs.forEach((p,i)=>{const b=el('button','chip',p[0]); b.onclick=()=>{[...L.children].forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); sel=i;}; L.append(b);});
+    shuffle(a.pairs.map((p,i)=>i)).forEach(i=>{const b=el('button','chip',a.pairs[i][1]); b.onclick=()=>{
+      if(sel==null){msg.hidden=false; msg.className='fb info'; msg.textContent='Pick a term from the left column first.'; return;}
+      if(sel===i){b.classList.add('right'); b.disabled=true; const l=L.children[i]; l.classList.remove('sel'); l.classList.add('right'); l.disabled=true;
+        if(!missed.has(i))pts++; left--; sel=null; msg.hidden=false; msg.className='fb ok'; msg.innerHTML='<b>Correct.</b> '+a.pairs[i][0]+': '+a.pairs[i][1];
+        if(!left)finish(box,id,pts,a.pairs.length,draw);
+      }else{missed.add(sel); b.classList.add('shake'); setTimeout(()=>b.classList.remove('shake'),500); msg.hidden=false; msg.className='fb no';
+        msg.innerHTML='<b>Not a match.</b> This description belongs to another term. Try again.';}}; R.append(b);});};
+  draw(); return box;}
+
+function classify(a,id){const box=shell(a,'Sort'); const body=el('div'); body.style.cssText='display:flex;flex-direction:column;gap:12px'; box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){const ul=el('ul','plain'); a.items.forEach(it=>ul.append(el('li',null,'<b>'+a.buckets[it[1]]+':</b> '+it[0]))); body.append(ul); doneView(a,id,box,draw); return;}
+    const order=shuffle(a.items); let k=0,pts=0;
+    const cnt=el('p','hint'),deck=el('div','deck'),bk=el('div','buckets'),fb=el('div','fb'),next=el('button','btn','Next card'); fb.hidden=true; next.hidden=true; next.style.alignSelf='center';
+    body.append(cnt,deck,bk,fb,next);
+    const show=()=>{const it=order[k]; cnt.textContent='Card '+(k+1)+' of '+order.length; deck.textContent=it[0]; fb.hidden=true; next.hidden=true; bk.innerHTML='';
+      a.buckets.forEach((name,bi)=>{const b=el('button','btn ghost',name); b.onclick=()=>{const ok=bi===it[1]; if(ok)pts++; [...bk.children].forEach(x=>x.disabled=true);
+        fb.hidden=false; fb.className='fb '+(ok?'ok':'no'); fb.innerHTML=(ok?'<b>Correct.</b> ':'<b>No.</b> The right category is “'+a.buckets[it[1]]+'”. ')+it[2];
+        if(k<order.length-1){next.hidden=false; next.focus();} else finish(box,id,pts,order.length,draw);}; bk.append(b);});};
+    next.onclick=()=>{k++; show();}; show();};
+  draw(); return box;}
+
+function branch(a,id){const box=shell(a,'Decision scenario'); box.append(el('p','note','A hypothetical scenario. The company and the events are not real.')); const body=el('div'); body.style.cssText='display:flex;flex-direction:column;gap:12px'; box.append(body);
+  const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
+    if(S.done[id]!=null){body.append(el('div','story','<p>You completed the scenario. Press “Retry” to see where the other choices lead.</p>')); doneView(a,id,box,draw); return;}
+    let pts=0,step=0;
+    const go=(key,prev)=>{body.innerHTML=''; if(prev)body.append(el('div','fb '+(prev.p===2?'ok':prev.p===1?'info':'no'),'<b>'+(prev.p===2?'Good choice.':prev.p===1?'Partial solution.':'Risky choice.')+'</b> '+prev.t));
+      if(key==='fin'){const v=VERDICT[pts>=5?0:pts>=3?1:2];
+        body.append(el('div','story','<p><b>Debrief</b></p><p>'+v+'</p>')); finish(box,id,pts,6,draw); return;}
+      const n=B[key]; step++; const st=el('div','story','<p class="hint" style="margin:0 0 6px">Decision '+step+' of 3</p>'+n.txt.map(t=>'<p>'+t+'</p>').join('')); body.append(st);
+      const o=el('div','opts'); n.ch.forEach(c=>{const b=el('button','opt',c[0]); b.onclick=()=>{pts+=c[2]; go(c[1],{p:c[2],t:c[3]||B[c[1]].fb});}; o.append(b);}); body.append(o);};
+    go('start');};
+  draw(); return box;}
+
+function video(a){const box=shell(a,'Video');
+  if(a.yt){const w=el('div','videowrap'); w.innerHTML='<iframe src="https://www.youtube.com/embed/'+a.yt+'" title="Video player" loading="lazy" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>'; box.append(w);}
+  else if(a.file){const w=el('div','videowrap'); w.innerHTML='<video controls preload="metadata" src="'+a.file+'"></video>'; box.append(w);}
+  box.append(el('p','hint','Source: '+a.src+'.'),el('div','story','<p><b>While watching:</b> '+a.ask+'</p>'));
+  if(a.yt){const l=el('a','btn ghost','Open on YouTube'); l.href='https://www.youtube.com/watch?v='+a.yt; l.target='_blank'; l.rel='noopener'; l.style.cssText='align-self:flex-start;text-decoration:none'; box.append(l);}
+  return box;}
+
+const R={reveal,mcq,match,classify,branch,video};
+
+function nav(i){const n=el('div','nav'); const p=el('button','btn ghost','← Previous'); p.disabled=i===0; p.onclick=()=>openUnit(i-1);
+  const x=el('button','btn',i<U.length-1?'Next question →':'Wrap-up →'); x.onclick=()=>openUnit(i+1); n.append(p,x); return n;}
+function openUnit(i){S.cur=i; save(); const m=$('#main'); m.innerHTML='';
+  [...$('#rail').children].forEach((b,k)=>b.setAttribute('aria-current',k===i));
+  const cur=$('#rail').children[i]; if(cur&&$('#rail').scrollWidth>$('#rail').clientWidth)$('#rail').scrollLeft=cur.offsetLeft-$('#rail').offsetLeft-16;
+  if(i>=U.length){finalPage(m); window.scrollTo(0,0); return;}
+  const u=U[i]; m.append(el('div','q-head','<div class="eyebrow">Question '+(i+1)+' of '+U.length+' · about 4 minutes</div><h2>'+u.q+'</h2><p>'+u.intro+'</p>'));
+  u.acts.forEach((a,k)=>m.append(R[a.t](a,aid(i,k)))); m.append(nav(i)); refreshScore(); window.scrollTo(0,0);}
+function finalPage(m){const pts=Object.values(S.done).reduce((s,v)=>s+v,0);
+  m.append(el('div','q-head','<div class="eyebrow">Wrap-up</div><h2>What do we keep from this lecture?</h2><p>You collected '+pts+' of '+TOTAL+' points. A badge is earned when every activity of a question is answered. It turns gold at 80% or more.</p>'));
+  const b=el('section','act'); b.append(el('h3',null,'Badges')); const g=el('div','badges');
+  U.forEach((u,i)=>{const s=unitState(i); g.append(el('div','badge'+(s.all?' got':'')+(s.all&&s.got/s.max>=.8?' gold':''),'<b>'+(s.all?(s.got/s.max>=.8?'★':'✓'):'·')+'</b>'+u.badge+'<br>'+s.got+'/'+s.max));}); b.append(g); m.append(b);
+  const s=el('section','act'); s.append(el('h3',null,'Summary'),el('ul','plain',SUMMARY.map(x=>'<li>'+x+'</li>').join(''))); m.append(s);
+  const t=el('section','act'); t.append(el('h3',null,'Link to the assessment'),el('ul','plain',ASSESS.map(x=>'<li>'+x+'</li>').join(''))); m.append(t);
+  const w=el('section','act'); w.append(el('h3',null,'Seminar preparation'),el('ul','plain',SEMINAR.map(x=>'<li>'+x+'</li>').join(''))); m.append(w);
+  const r=el('section','act'); r.append(el('h3',null,'References'),el('ol','refs',REFS.map(x=>'<li>'+x+'</li>').join(''))); m.append(r);
+  const n=el('div','nav'); const p=el('button','btn ghost','← Back to the questions'); p.onclick=()=>openUnit(U.length-1);
+  const z=el('button','btn ghost','Reset progress'); let armed=false; z.onclick=()=>{if(!armed){armed=true; z.textContent='Press again to confirm'; return;} S={done:{},cur:0}; save(); openUnit(0);}; n.append(p,z); m.append(n); refreshScore();}
+
+U.forEach((u,i)=>{const b=el('button',null,'<span class="n">'+(i+1)+'</span><span>'+u.q+'</span>'); b.onclick=()=>openUnit(i); $('#rail').append(b);});
+{const b=el('button',null,'<span class="n">★</span><span>Wrap-up and badges</span>'); b.onclick=()=>openUnit(U.length); $('#rail').append(b);}
+openUnit(Math.min(S.cur||0,U.length));
+</script>
+</body></html>
