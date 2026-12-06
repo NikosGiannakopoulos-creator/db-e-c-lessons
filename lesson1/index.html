@@ -83,6 +83,14 @@ main{min-width:0;display:flex;flex-direction:column;gap:20px}
 .badge.got{border-style:solid;border-color:var(--ok);background:var(--ok-soft);color:var(--ink)}
 .badge.gold{border-color:var(--warn);background:var(--warn-soft)}
 .note{font-size:.8rem;color:var(--muted);font-style:italic;margin:0}
+#gate{position:fixed;inset:0;background:rgba(14,21,36,.55);display:grid;place-items:center;z-index:50;padding:16px}
+#gate .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;max-width:440px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px}
+#gate h2{font-size:1.2rem}
+#gate label{font-size:.85rem;font-weight:600;color:var(--muted)}
+#gate input{width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+#gate .err{color:var(--red);font-size:.85rem;display:none}
+.studentline{font-size:.8rem;color:var(--muted);margin:0 0 8px}
+.studentline a{color:var(--blue);cursor:pointer}
 .videowrap{position:relative;padding-bottom:56.25%;height:0;border-radius:10px;overflow:hidden;background:#000}
 .videowrap iframe,.videowrap video{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
 .refs{font-size:.85rem;color:var(--muted);padding-left:18px;margin:0;display:flex;flex-direction:column;gap:4px}
@@ -287,8 +295,41 @@ const REFS = ['Ackermann, T. (2013) IT Security Risk Management. Springer. ISBN 
 </script>
 <script>
 /* ---------------- engine ---------------- */
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbxV-FM_EcaFPG081Is1xxnJKU4OX-ikcIhhTRLCSjeqwdGHaEl1rbiWHIpO0YkMGbY0/exec';
+const LESSON='Lecture 1 - Digital Business and Digital Transformation in Shipping';
 let S={done:{},cur:0};
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null'); if(r&&r.done) S=r;}catch(e){}
+/* ---- student gate and tracking ---- */
+const PROF_KEY='dbe-student';
+let PROF=null;
+try{PROF=JSON.parse(localStorage.getItem(PROF_KEY)||'null');}catch(e){}
+function track(type,extra){
+  if(!SCRIPT_URL||!PROF)return;
+  const body=JSON.stringify(Object.assign({type:type,email:PROF.email,name:PROF.name,lesson:LESSON},extra));
+  try{fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body}).catch(function(){});}catch(e){}
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function showGate(){
+  if(document.getElementById('gate'))return;
+  const g=document.createElement('div'); g.id='gate';
+  g.innerHTML='<div class="panel"><h2>Before you start</h2><p style="margin:0;font-size:.92rem">Enter your university email and your full name. They are used only to record your progress and scores for this course, and they are stored on this device so you only enter them once.</p><label for="g-em">Email</label><input id="g-em" type="email" autocomplete="email"><label for="g-nm">Full name</label><input id="g-nm" autocomplete="name"><div class="err" id="g-er">Please enter a valid email address and your full name.</div><button class="btn" id="g-go">Start the lesson</button></div>';
+  document.body.append(g);
+  g.querySelector('#g-go').onclick=function(){
+    const em=g.querySelector('#g-em').value.trim(), nm=g.querySelector('#g-nm').value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)||nm.length<3){g.querySelector('#g-er').style.display='block';return;}
+    PROF={email:em,name:nm};
+    try{localStorage.setItem(PROF_KEY,JSON.stringify(PROF));}catch(e){}
+    g.remove(); drawStudent();
+  };
+}
+function drawStudent(){
+  if(!PROF)return;
+  let s=document.querySelector('.studentline');
+  if(!s){s=document.createElement('p'); s.className='studentline'; const t=document.querySelector('.top'); t.parentNode.insertBefore(s,t);}
+  s.innerHTML='Student: '+esc(PROF.name)+' ('+esc(PROF.email)+') &middot; <a id="chg">change</a>';
+  s.querySelector('#chg').onclick=function(){try{localStorage.removeItem(PROF_KEY);}catch(e){} PROF=null; s.remove(); showGate();};
+}
+if(PROF)drawStudent(); else showGate();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=(s,r=document)=>r.querySelector(s);
 const el=(tag,cls,html)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;};
@@ -303,8 +344,15 @@ function refreshScore(){
     const btn=$('#rail').children[ui]; if(btn){btn.classList.toggle('done',st.all); $('.n',btn).textContent=st.all?'✓':ui+1;}});
   $('#pts').textContent=pts; $('#max').textContent=TOTAL; $('#bdg').textContent=b+'/'+U.length; $('#prog').style.width=(100*answered/scored)+'%';
 }
-function finish(box,id,pts,max,rerender){
+function finish(box,id,pts,max,rerender,ans){
   S.done[id]=pts; save(); refreshScore();
+  const m=id.match(/^u(\d+)a(\d+)$/);
+  if(m){
+    const u=U[+m[1]], a=u?u.acts[+m[2]]:null;
+    track('answer',{unit:u?u.q:'',activity:a?(a.title||a.q||a.t):'',answer:ans||'',points:pts,max:max});
+    let b=0; U.forEach((x,i)=>{if(unitState(i).all)b++;});
+    track('score',{points:Object.values(S.done).reduce((s,v)=>s+v,0),max:TOTAL,badges:b});
+  }
   const row=el('div','done-row','<span><b>Completed:</b> '+pts+' of '+max+' points</span>');
   const b=el('button','btn ghost','Retry'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); rerender();}; row.append(b); box.append(row);
 }
@@ -323,7 +371,7 @@ function mcq(a,id){const box=shell(a,'Question'); const body=el('div','opts'); b
       [...body.children].forEach(x=>x.disabled=true); b.classList.add(o[1]?'right':'wrong');
       box.append(el('div','fb '+(o[1]?'ok':'no'),(o[1]?'<b>Correct.</b> ':'<b>Not quite.</b> ')+o[2]));
       if(!o[1]){const c=a.o.find(x=>x[1]); box.append(el('div','fb ok','<b>Correct answer:</b> '+c[0]+'. '+c[2]));}
-      finish(box,id,o[1]?1:0,1,draw);}; body.append(b);});};
+      finish(box,id,o[1]?1:0,1,draw,o[0]);}; body.append(b);});};
   draw(); return box;}
 
 function match(a,id){const box=shell(a,'Match'); const body=el('div','match'); const msg=el('div','fb info'); msg.hidden=true; box.append(body,msg);
@@ -357,12 +405,12 @@ function classify(a,id){const box=shell(a,'Sort'); const body=el('div'); body.st
 function branch(a,id){const box=shell(a,'Decision scenario'); box.append(el('p','note','A hypothetical scenario. The company and the events are not real.')); const body=el('div'); body.style.cssText='display:flex;flex-direction:column;gap:12px'; box.append(body);
   const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
     if(S.done[id]!=null){body.append(el('div','story','<p>You completed the scenario. Press “Retry” to see where the other choices lead.</p>')); doneView(a,id,box,draw); return;}
-    let pts=0,step=0;
+    let pts=0,step=0; const picks=[];
     const go=(key,prev)=>{body.innerHTML=''; if(prev)body.append(el('div','fb '+(prev.p===2?'ok':prev.p===1?'info':'no'),'<b>'+(prev.p===2?'Good choice.':prev.p===1?'Partial solution.':'Risky choice.')+'</b> '+prev.t));
       if(key==='fin'){const v=VERDICT[pts>=5?0:pts>=3?1:2];
-        body.append(el('div','story','<p><b>Debrief</b></p><p>'+v+'</p>')); finish(box,id,pts,6,draw); return;}
+        body.append(el('div','story','<p><b>Debrief</b></p><p>'+v+'</p>')); finish(box,id,pts,6,draw,picks.join(' | ')); return;}
       const n=B[key]; step++; const st=el('div','story','<p class="hint" style="margin:0 0 6px">Decision '+step+' of 3</p>'+n.txt.map(t=>'<p>'+t+'</p>').join('')); body.append(st);
-      const o=el('div','opts'); n.ch.forEach(c=>{const b=el('button','opt',c[0]); b.onclick=()=>{pts+=c[2]; go(c[1],{p:c[2],t:c[3]||B[c[1]].fb});}; o.append(b);}); body.append(o);};
+      const o=el('div','opts'); n.ch.forEach(c=>{const b=el('button','opt',c[0]); b.onclick=()=>{pts+=c[2]; picks.push(c[0]); go(c[1],{p:c[2],t:c[3]||B[c[1]].fb});}; o.append(b);}); body.append(o);};
     go('start');};
   draw(); return box;}
 
