@@ -340,11 +340,11 @@ function finish(box,id,pts,max,rerender,ans){
     let b=0; U.forEach((x,i)=>{if(unitState(i).all)b++;});
     track('score',{points:Object.values(S.done).reduce((s,v)=>s+v,0),max:TOTAL,badges:b});
   }
-  const row=el('div','done-row','<span><b>Completed:</b> '+pts+' of '+max+' points</span>');
-  const b=el('button','btn ghost','Retry'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); rerender();}; row.append(b); box.append(row);
+  const row=el('div','done-row','<span><b>Completed:</b> '+pts+' of '+max+' points</span><span class="hint">One attempt per activity. You can reset the whole lesson at the wrap-up, once every question is answered.</span>');
+  box.append(row);
 }
 function shell(a,tag){const box=el('section','act'); box.append(el('span','tag',tag)); if(a.title||a.q)box.append(el('h3',null,a.title||a.q)); if(a.hint)box.append(el('p','hint',a.hint)); return box;}
-function doneView(a,id,box,again){const m=maxOf(a); const row=el('div','done-row','<span><b>Completed:</b> '+S.done[id]+' of '+m+' points</span>'); const b=el('button','btn ghost','Retry'); b.onclick=()=>{delete S.done[id]; save(); refreshScore(); again();}; row.append(b); box.append(row);}
+function doneView(a,id,box,again){const m=maxOf(a); box.append(el('div','done-row','<span><b>Completed:</b> '+S.done[id]+' of '+m+' points</span>'));}
 
 function reveal(a){const box=shell(a,'Discover'); const g=el('div','cards');
   a.cards.forEach(c=>{const b=el('button','flip','<strong>'+c[0]+'</strong><span>Tap for the answer</span>'); b.setAttribute('aria-expanded','false');
@@ -391,7 +391,7 @@ function classify(a,id){const box=shell(a,'Sort'); const body=el('div'); body.st
 
 function branch(a,id){const box=shell(a,'Decision scenario'); box.append(el('p','note','A hypothetical scenario. The company and the events are not real.')); const body=el('div'); body.style.cssText='display:flex;flex-direction:column;gap:12px'; box.append(body);
   const draw=()=>{body.innerHTML=''; [...box.querySelectorAll('.done-row')].forEach(x=>x.remove());
-    if(S.done[id]!=null){body.append(el('div','story','<p>You completed the scenario. Press “Retry” to see where the other choices lead.</p>')); doneView(a,id,box,draw); return;}
+    if(S.done[id]!=null){body.append(el('div','story','<p>You completed the scenario.</p>')); doneView(a,id,box,draw); return;}
     let pts=0,step=0; const picks=[];
     const go=(key,prev)=>{body.innerHTML=''; if(prev)body.append(el('div','fb '+(prev.p===2?'ok':prev.p===1?'info':'no'),'<b>'+(prev.p===2?'Good choice.':prev.p===1?'Partial solution.':'Risky choice.')+'</b> '+prev.t));
       if(key==='fin'){const v=VERDICT[pts>=5?0:pts>=3?1:2];
@@ -427,7 +427,13 @@ function finalPage(m){const pts=Object.values(S.done).reduce((s,v)=>s+v,0);
   const w=el('section','act'); w.append(el('h3',null,'Seminar preparation'),el('ul','plain',SEMINAR.map(x=>'<li>'+x+'</li>').join(''))); m.append(w);
   const r=el('section','act'); r.append(el('h3',null,'References'),el('ol','refs',REFS.map(x=>'<li>'+x+'</li>').join(''))); m.append(r);
   const n=el('div','nav'); const p=el('button','btn ghost','← Back to the questions'); p.onclick=()=>openUnit(U.length-1);
-  const z=el('button','btn ghost','Reset progress'); let armed=false; z.onclick=()=>{if(!armed){armed=true; z.textContent='Press again to confirm'; return;} S={done:{},cur:0}; save(); openUnit(0);}; n.append(p,z); m.append(n); refreshScore();}
+  const allDone=U.every((u,i)=>unitState(i).all);
+  const z=el('button','btn ghost','Reset the attempt');
+  if(allDone){let armed=false; z.onclick=()=>{if(!armed){armed=true; z.textContent='Press again to confirm'; return;} S={done:{},cur:0}; save(); openUnit(0);};}
+  else{z.disabled=true; z.title='Available once every question is answered.';}
+  n.append(p,z); m.append(n);
+  if(!allDone)m.append(el('p','note','Each activity allows one attempt. The reset becomes available here once every question of the lesson is answered.'));
+  refreshScore();}
 
 U.forEach((u,i)=>{const b=el('button',null,'<span class="n">'+(i+1)+'</span><span>'+u.q+'</span>'); b.onclick=()=>openUnit(i); $('#rail').append(b);});
 {const b=el('button',null,'<span class="n">★</span><span>Wrap-up and badges</span>'); b.onclick=()=>openUnit(U.length); $('#rail').append(b);}
